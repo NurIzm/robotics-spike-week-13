@@ -2,7 +2,7 @@
 (function () {
   const RA = window.RA;
   const { $, $$ } = RA;
-  const { BINS, ORDER } = RA.createRobot;
+  const { BINS, ORDER, FEEDER } = RA.createRobot;
   const bin = (c) => BINS.find((b) => b.code === c);
   const code = (id) => BINS.find((b) => b.id === id).code;
   const YELLOW = code('yellow'), GREEN = code('green'), RED = code('red');
@@ -35,6 +35,17 @@
     return a;
   };
 
+  // Task 6 deals 4 to 8 bricks, but never a number that a «повторить N раз» in the program fits: in one run such a loop looks
+  // like one that follows the sensor. N passes sort N bricks, or N − 1 when the last pass finds the cradle empty and skips its drop.
+  // So N below 8 gets more than N bricks, and N from 8 up (it can be an honest upper bound) fewer than N − 1.
+  // shortcut: sees only a number typed into «повторить … раз»; a count kept in a variable, in nested loops or in copied blocks
+  // can still fit by luck, and then only `asked` in finish() stands in its way. Judge task 6 on two runs if pupils pass it so.
+  const deal = () => {
+    const counts = bl.workspace.getAllBlocks().filter((b) => b.type === 'control_repeat').map((b) => { const t = b.getInputTargetBlock('TIMES'); return t ? Math.round(+t.getFieldValue('NUM')) : 0; });
+    const all = [4, 5, 6, 7, 8], free = all.filter((n) => counts.every((c) => (c < 8 ? n > c : n < c - 1)));
+    const from = free.length ? free : all;
+    return from[Math.floor(Math.random() * from.length)];
+  };
   // `bricks` fills the chute before every run, lowest brick first; `done` is said when the task is solved.
   const TASKS = [
     { title: 'Подаватель', bricks: () => [YELLOW, YELLOW, YELLOW],
@@ -61,8 +72,8 @@
       goal: `Сортировщик работает медленно. Разложи все десять кубиков быстрее чем за ${LIMIT} секунд: меняй скорости моторов и паузы.`,
       hint: 'Скорость можно задать каждому мотору отдельно: «A задать скорость …» и «E задать скорость …». Лоток лёгкий, ему можно больше. Верх тяжёлый: если он повернётся слишком быстро, кубик вылетит из лотка. Пауза 0.5 длиннее, чем нужно. А паузу после положения 355 оставь: кубику нужно время, чтобы съехать на лоток.',
       ready: 'Нажми запуск. Кубики здесь всегда лежат в одном порядке, и попытки можно сравнивать: каждая попадёт в таблицу.' },
-    { title: 'Пока есть кубики', bricks: () => shuffle(ORDER).slice(0, 4 + Math.floor(Math.random() * 5)),
-      goal: 'Сколько кубиков в жёлобе, заранее неизвестно: при каждом запуске их другое число. Сделай так, чтобы сортировщик разложил все кубики и остановился сам, когда они кончатся.',
+    { title: 'Пока есть кубики', bricks: () => shuffle(ORDER).slice(0, deal()),
+      goal: 'Сколько кубиков в жёлобе, заранее неизвестно: при каждом запуске их число может быть другим. Сделай так, чтобы сортировщик разложил все кубики и остановился сам, когда они кончатся.',
       hint: 'Когда лоток поднялся пустым, датчик отвечает «нет цвета». Вместо «повторить 10 раз» возьми «повторять пока не» с условием «C цвет нет цвета?». Первый кубик нужно взять и показать датчику ещё до цикла, а следующий — в конце каждого повтора.',
       ready: 'Нажми запуск. В жёлобе окажется от 4 до 8 кубиков.',
       done: 'Все кубики разложены, и сортировщик остановился сам: цикл работал, пока датчик видел кубик.' },
@@ -129,6 +140,9 @@
   // Every brick lies in its own chamber. `ended`: the program came to its end by itself.
   const finish = (r, ended) => {
     watch.done = true;
+    // Every stack came to its end and no motor was left turning: a «когда …» hat that still waits for its event keeps the
+    // program alive, as on the hub, but the sorter has stopped by itself.
+    const over = ended || !vm.busy;
     if (!ended) vm.stop();
     const at = sim.hw.motors.E.position, time = r.landed[r.landed.length - 1].time;
     if (task === 1 && Math.min(at, 360 - at) > HOME) return warn('Кубики в зелёном отсеке. Осталось вернуть верх в положение 0: поставь блок для мотора E после цикла.');
@@ -137,8 +151,9 @@
       if (quick(time)) return solved(4, `Десять кубиков за ${comma(time)} с, быстрее ${LIMIT} с! Лёгкий лоток может двигаться быстро, а тяжёлый верх — нет.`);
       return warn(`Десять кубиков за ${comma(time)} с, а нужно быстрее ${LIMIT} с. Прибавь моторам скорость и убери лишние паузы.`);
     }
-    if (task === 5 && !ended) return warn('Все кубики разложены, но программа всё ещё работает. Она должна закончиться сама, когда датчик увидит «нет цвета».');
+    if (task === 5 && !over) return warn('Все кубики разложены, но программа всё ещё работает. Она должна закончиться сама, когда датчик увидит «нет цвета».');
     // Task 6: the program never read the sensor while it looked at the empty cradle, so it cannot know that the bricks are over: it counted.
+    // shortcut: a read from any stack counts as the question, upgrade if pupils pass a counted loop with a second stack that reads the sensor.
     if (task === 5 && !r.asked) return warn('Все кубики разложены, но программа не спросила датчик, остались ли ещё: она повторила шаги ровно столько раз, сколько кубиков оказалось в жёлобе. При другом числе кубиков так не выйдет. Пусть цикл работает, пока датчик не увидит «нет цвета».');
     solved(task, TASKS[task].done);
   };
@@ -168,6 +183,8 @@
     const all = n === r.total;
     if (vm.running || !sim.still) {
       if (all && r.time - watch.at > (tail(task) ? QUIET : AFTER)) finish(r, false);
+      // Only a «когда …» hat still waits: every stack has ended, so the program is over and the lines below say what is missing.
+      else if (!all && r.time - (watch.at || 0) > QUIET && !vm.busy) vm.stop();
       else if (!all && r.time - (watch.at || 0) > QUIET) end(`Уже ${QUIET} секунд не упал ни один кубик. Проверь скорость моторов и положения мотора A: 355 — взять кубик, 45 — показать датчику, 90 — сбросить.`);
       return;
     }
@@ -188,11 +205,13 @@
     if (task === 0 && !n) return warn('Кубик не упал: после положения 45 лоток должен дойти до положения 90.');
     if (task === 5) {
       // The cradle stands at the sensor with nothing in it though bricks are left: the next one did not slide onto it.
-      if (Math.abs(sim.hw.motors.A.position - 45) <= 12 && sim.sensor.color < 0) return warn(`Программа закончилась, а в жёлобе ещё ${bricks(r.left)}. Лоток поднялся к датчику пустым: кубик не успел на него съехать. Опусти лоток в положение 355 и подожди там 0.1 секунды.`);
-      // «повторить … раз» and no question about «нет цвета»: the program counts the bricks instead of asking the sensor.
-      const xml = bl.save(), counts = xml.includes('type="control_repeat"') && !xml.includes('sensing_color-selector">-1<');
+      if (Math.abs(sim.hw.motors.A.position - FEEDER.show) <= sim.SHOW && sim.sensor.color < 0) return warn(`Программа закончилась, а в жёлобе ещё ${bricks(r.left)}. Лоток поднялся к датчику пустым: кубик не успел на него съехать. Опусти лоток в положение 355 и подожди там 0.1 секунды.`);
+      // «повторить … раз» ran out and «нет цвета» did not mislead the program: the sensor never said it while a brick was left,
+      // or no block asks about it at all (a «когда цвет» hat reads the sensor at every step). The program counts the bricks.
+      const xml = bl.save(), asks = xml.includes('_color-selector">-1<'), counts = xml.includes('type="control_repeat"') && (!r.early || !asks);
       return warn(`Программа закончилась, а в жёлобе ещё ${bricks(r.left)}. ` + (counts
         ? 'Сколько кубиков будет в жёлобе, заранее неизвестно, поэтому число повторов задать нельзя. Пусть цикл работает, пока датчик не увидит «нет цвета».'
+        : !asks ? 'В ней нет условия «C цвет нет цвета?». Пусть цикл работает, пока датчик не увидит «нет цвета».'
         : 'Она должна работать, пока датчик видит кубик: когда программа спрашивает датчик, следующий кубик уже должен быть поднят к нему.'));
     }
     warn(`Программа закончилась, а в жёлобе ещё ${bricks(r.left)}. Шаги подавателя должны повторяться для каждого кубика.`);
@@ -254,7 +273,8 @@
   const loadProgram = (i) => {
     const starter = program(i, 'starter'), kept = RA.store.get(key(i), null);
     // Green was colour 5 in the first published version and is 6 now: a program kept from then would wait for a colour no brick has.
-    try { bl.load(typeof kept === 'string' && kept ? kept.replace(/_color-selector">5</g, '_color-selector">6<') : starter); } catch (e) { bl.load(starter); }
+    // Its starter note was 680 wide there and stood out of the block area: it gets today's width.
+    try { bl.load(typeof kept === 'string' && kept ? kept.replace(/_color-selector">5</g, '_color-selector">6<').replace(' h="96" w="680" x="48" y="10"', ' h="96" w="460" x="48" y="10"') : starter); } catch (e) { bl.load(starter); }
   };
   const select = (i, first) => {
     if (!first) RA.store.set(key(task), bl.save());

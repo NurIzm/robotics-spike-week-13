@@ -626,7 +626,7 @@
       },
     });
     // One column, from where the task programs put their start hat, so the pinned note above it stays in view.
-    workspace.cleanUp = function () { let y = 116; this.getTopBlocks(true).forEach((b) => { const at = b.getRelativeToSurfaceXY(); b.moveBy(48 - at.x, y - at.y); y += b.getHeightWidth().height + 140; }); };
+    workspace.cleanUp = function () { let y = 128; this.getTopBlocks(true).forEach((b) => { const at = b.getRelativeToSurfaceXY(); b.moveBy(48 - at.x, y - at.y); y += b.getHeightWidth().height + 140; }); };
     workspace.toolbox_.categoryMenu_.categories_.forEach((c) => {
       c.item_.tabIndex = 0;
       c.item_.setAttribute('role', 'button');

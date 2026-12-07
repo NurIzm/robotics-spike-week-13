@@ -403,6 +403,8 @@
 
     const vm = {
       get running() { return running; },
+      // A stack is still at work or a motor was left turning; false when only «когда …» hats wait for their events.
+      get busy() { return threads.size > 0 || going.size > 0; },
       start() {
         vm.stop();
         vars = {}; lists = {}; warned = {}; edges = {};

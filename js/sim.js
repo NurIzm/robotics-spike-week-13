@@ -174,7 +174,7 @@
     const emit = (e) => { if (listener) listener(e); };
 
     /* ---------- The run: what happened since the program started ---------- */
-    const fresh = () => ({ on: false, begin: ticks, end: ticks, landed: [], empty: 0, blank: 0, asked: false, stalls: 0, top: { A: 0, E: 0 } });
+    const fresh = () => ({ on: false, begin: ticks, end: ticks, landed: [], empty: 0, blank: 0, asked: false, early: false, stalls: 0, top: { A: 0, E: 0 } });
     let run = fresh(), stillFor = STILL, yawZero = 0;
 
     /* ---------- Motors A (the cradle) and E (the top) ---------- */
@@ -182,7 +182,7 @@
     const createMotor = (port) => {
       const MAX = SPEED_100[port], ACC = ACCEL[port], [lo, hi] = LIMITS[port] || [-Infinity, Infinity];
       const degS = (pct) => (clamp(+pct || 0, -100, 100) * MAX) / 100;
-      const M = { pos: 0, vel: 0, want: 0, def: 75, queue: [], cur: null, last: null, stuck: 0 };
+      const M = { pos: 0, vel: 0, def: 75, queue: [], cur: null, last: null, stuck: 0 };
       // A new command ends the promise of the one before at once, and reaches the motor LAG steps later.
       const order = (cmd, waits) => {
         if (M.last) M.last.done();
@@ -215,7 +215,6 @@
           else want = Math.sign(left) * Math.min(c.speed, Math.sqrt(2 * ACC * Math.abs(left)));
         } else if (c && c.until !== undefined && ticks >= c.until) over();
         else if (c) want = c.speed;
-        M.want = want;
         M.vel += clamp(want - M.vel, -ACC * STEP, ACC * STEP);
         M.pos += M.vel * STEP;
         // Against a stop the motor stands and pushes. After a while it gives the move up, as a hub does with a blocked motor,
@@ -230,7 +229,7 @@
       };
       M.halt = () => {
         if (M.last) M.last.done();
-        Object.assign(M, { pos: 0, vel: 0, want: 0, queue: [], cur: null, last: null, stuck: 0 });
+        Object.assign(M, { pos: 0, vel: 0, queue: [], cur: null, last: null, stuck: 0 });
       };
       M.api = {
         run(pct, dir = 1) { order({ speed: degS(pct) * dir }); },
@@ -280,10 +279,8 @@
       const up = tau >= DROP_AT;
       if (up && !wasUp && !held) run.empty++;
       wasUp = up;
-      // The empty cradle stands in front of the sensor and the chute is empty: here a program can find out that the bricks
-      // are over. Counted once per visit.
+      // The empty cradle left the sensor, or a brick came: the visit that ask() counted is over.
       if (held || queue.length || Math.abs(tau - FEEDER.show) > SHOW) wasBlank = false;
-      else if (!wasBlank && !motors.A.vel) { wasBlank = true; run.blank++; }
       falling.forEach((f) => { f.t += STEP / FALL; });
       while (falling.length && falling[0].t >= 1) {
         const f = falling.shift();
@@ -292,7 +289,15 @@
       }
     };
     // The program reads the sensor while it looks at the empty cradle and no brick is left: it asks whether the bricks are over.
-    const ask = () => { if (!held && !queue.length && Math.abs(motors.A.pos - FEEDER.show) <= SHOW) run.asked = true; };
+    // `blank` counts such questions once per visit, and only while the cradle stands: a visit without a question tells the
+    // program nothing, and a second stack that reads the sensor all the time must not turn a sweep past the lens into a visit.
+    const ask = () => {
+      // The sensor answers «нет цвета» though a brick is still on the cradle or in the chute: the program asks at the wrong moment.
+      if (sight < 0 && (held || queue.length)) run.early = true;
+      if (held || queue.length || Math.abs(motors.A.pos - FEEDER.show) > SHOW) return;
+      run.asked = true;
+      if (!wasBlank && !motors.A.vel) { wasBlank = true; run.blank++; }
+    };
     // What the model shows now, for js/robot.js.
     const picture = () => [
       ...(held ? [{ c: held.c, at: 'cradle' }] : []),
@@ -585,7 +590,7 @@
 
     let ticker = 0;
     const sim = {
-      hw, stage, robot: r, STEP, FLING, press, reset, onTick: null,
+      hw, stage, robot: r, STEP, FLING, SHOW, press, reset, onTick: null,
       // One physics step at once, for tests that drive hw from plain JS; a running page steps by itself.
       step,
       // Fills the chute with these bricks (colour codes, lowest first) and puts the model back to its start.
@@ -609,7 +614,7 @@
       get run() {
         const right = run.landed.filter((b) => b.bin >= 0 && BINS[b.bin].code === b.c).length;
         return { on: run.on, time: ((run.on ? ticks : run.end) - run.begin) * STEP, total: loaded.length, left: queue.length + (held ? 1 : 0),
-          landed: run.landed, right, wrong: run.landed.length - right, empty: run.empty, blank: run.blank, asked: run.asked, stalls: run.stalls, top: run.top };
+          landed: run.landed, right, wrong: run.landed.length - right, empty: run.empty, blank: run.blank, asked: run.asked, early: run.early, stalls: run.stalls, top: run.top };
       },
       start() {
         if (clock) return;

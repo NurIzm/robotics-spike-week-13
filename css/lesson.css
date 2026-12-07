@@ -189,11 +189,13 @@ body[data-view="lesson"] { height: auto; min-height: 100%; }
 .les-build__stage { position: relative; min-height: clamp(240px, 46vh, 640px); background: var(--paper); cursor: grab; }
 .les-build__card { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .les-build__steps { font: 700 0.8em/1.3 var(--font-mono); color: var(--magenta-deep); }
+.les-build__steps span { white-space: nowrap; }      /* «шаги 7–13» must not break after its dash */
 .les-build__parts { font-size: 0.86em; line-height: 1.28; color: var(--ink-2); }
 .les-build__parts b { display: block; color: var(--ink); }
 .les-build__nav { display: flex; gap: 12px; margin-top: auto; padding-top: 8px; }
 .les-build__nav .btn { flex: 1; padding: 0 12px; }
 .les-build__nav .btn:disabled { opacity: 0.4; cursor: default; }
+.les-build__bench:has(.no-webgl) .les-build__nav { order: -1; margin: 0 0 8px; padding-top: 0; }   /* without WebGL no canvas holds the box's height: the buttons go above the text */
 
 .les-rail { display: flex; margin: 0; padding: 0; list-style: none; }
 .les-rail > li { min-width: 0; }
@@ -395,6 +397,7 @@ body[data-view="lesson"] { height: auto; min-height: 100%; }
   .les-bot__bench, .les-bot__more, .les-sort__bench, .les-pos__bench, .les-pos__two, .les-bins__bench, .les-build__bench, .les-build__take { grid-template-columns: minmax(0, 1fr); }
   .les-bot__stage { min-height: 320px; }
   .les-build__stage { min-height: 300px; }
+  .les-build__nav { order: -1; margin: 0 0 8px; padding-top: 0; }   /* under the picture: the card's text, a different length at every stage, cannot move them there */
   .les-quiz__box { grid-template-columns: minmax(0, 1fr); min-height: 0; }
 }
 @media (max-width: 560px) {

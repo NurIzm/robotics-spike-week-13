@@ -596,7 +596,7 @@
         return into.makeRotationY(jitter(seed) * 0.12).setPosition((x0 + x1) / 2 + (k % 2 ? 2.15 : -2.15) + jitter(seed + 0.5) * 0.12,
           0.6 + Math.floor(n / 4) * 1.2, (z0 + z1) / 2 + (k < 2 ? -1.2 : 1.2) + jitter(seed + 0.7) * 0.1);
       }
-      const [x, z] = dropAt(b.angle, DROP_R + (b.far ? 8 : 0)), f = b.far ? null : FRAMES.filter((r) => inside(x, z, r)).sort((p, q) => q[4] - p[4])[0], n = b.n || 0;   // the highest frame: the magenta one lies on the azure ones' corners
+      const [x, z] = dropAt(b.angle, DROP_R + (b.far ? 8 : 0)), f = FRAMES.filter((r) => inside(x, z, r)).sort((p, q) => q[4] - p[4])[0], n = b.n || 0;   // the highest frame: the magenta one lies on the azure ones' corners
       into.makeRotationY(b.angle * DEG + jitter(n + 3) * 0.5);
       if (f) into.multiply(m5.makeRotationX(0.22));                    // on a beam it lies crooked
       return into.setPosition(x + jitter(n) * 0.4, (f ? f[4] : 0) + 0.62 + n * 0.25, z + jitter(n + 1) * 0.4);

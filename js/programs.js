@@ -32,7 +32,7 @@
   // A stack under the start hat. A starter carries its task as a pinned note above the hat, narrow enough for the 345 px
   // that js/program.js (setSplit) keeps beside the palette: at the workspace's scale of 0.675 the note ends at 344 px.
   // The hat then sits where blocks.js's clean-up puts it.
-  const stack = (text, ...blocks) => at(48, text ? 116 : 48, chain(block('flipperevents_whenProgramStarts',
+  const stack = (text, ...blocks) => at(48, text ? 128 : 48, chain(block('flipperevents_whenProgramStarts',
     text && `<comment pinned="true" w="460" h="96" x="48" y="10" minimized="false">${text}</comment>`), ...blocks));
   // Motor blocks: `ports` is A, E or AE.
   const ports = (p) => menu('PORT', 'motor_multiple-port', p);

@@ -364,8 +364,8 @@ body[data-view="lesson"] { height: auto; min-height: 100%; }
 .les-if__prog .blk-c.is-on { opacity: 1; filter: drop-shadow(0 0 2px #ffd500) drop-shadow(0 0 6px #ffd500); }
 .les-code__prog { font-size: clamp(9px, min(0.62em, 2.2vw), 17px); }
 
-/* Ten columns are 99–108 px wide here and «сортировка» needs 98 at this size (108 at the full one). */
-@media (min-width: 1101px) and (max-width: 1199px) { .les-route button { font-size: 0.72em; } }
+/* Ten columns are 99–114 px wide here and «сортировка» needs 94–100 at this size. At the full size it needs 108–111: with a 17 px scrollbar that fits only from about 1240 px. */
+@media (min-width: 1101px) and (max-width: 1270px) { .les-route button { font-size: 0.72em; } }
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 1100px) {

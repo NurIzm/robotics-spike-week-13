@@ -29,9 +29,9 @@
   const at = (x, y, xml) => xml.replace('<block', `<block x="${x}" y="${y}"`);
   const xml = (...tops) => `<xml>${tops.join('')}</xml>`;
 
-  // A stack under the start hat. A starter carries its task as a pinned note above the hat, narrow enough for the workspace
-  // of a 1024 px window (the note is 317 px wide at the palette's scale of 0.675); the hat then sits where blocks.js's
-  // clean-up puts it.
+  // A stack under the start hat. A starter carries its task as a pinned note above the hat, narrow enough for the 345 px
+  // that js/program.js (setSplit) keeps beside the palette: at the workspace's scale of 0.675 the note ends at 344 px.
+  // The hat then sits where blocks.js's clean-up puts it.
   const stack = (text, ...blocks) => at(48, text ? 116 : 48, chain(block('flipperevents_whenProgramStarts',
     text && `<comment pinned="true" w="460" h="96" x="48" y="10" minimized="false">${text}</comment>`), ...blocks));
   // Motor blocks: `ports` is A, E or AE.

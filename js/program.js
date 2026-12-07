@@ -153,7 +153,7 @@
         if (task === 4) record({ a: r.top.A, e: r.top.E, lost: bad.far ? 'кубик вылетел' : 'не тот отсек' });
         return end(slip(bad));
       }
-      if (task === 0 && r.landed[n - 1].seen < SEEN) return end('Кубик упал, а датчик его не увидел. Перед сбросом подними лоток в положение 45.');
+      if (task === 0 && r.landed.some((b) => b.seen < SEEN)) return end('Кубик упал, а датчик его не увидел. Перед сбросом подними лоток в положение 45.');
     }
     // The cradle tipped over empty. With a brick still in the air the verdict waits for its landing: it may have been thrown out.
     if (r.empty && r.left + n === r.total) {
@@ -224,7 +224,7 @@
     vm.stop();
     load();
     sim.beginRun();
-    say(TASKS[task].ready);        // not the last run's verdict or «Программа остановлена» over a program that runs again
+    say('Программа работает.');     // not the last run's verdict, and not «Нажми запуск» over a program that already runs
     vm.start();
   };
   // Stopped by hand, the program did not come to its own end, so the check gives no verdict. One exception: every brick
@@ -366,7 +366,7 @@
       build();
       tries = RA.store.get('program.tries', {});
       // Only rows this page wrote itself: the table is filled as HTML, so anything else could break it or run as markup.
-      const own = (x) => x && Number.isFinite(x.a) && Number.isFinite(x.e) && (Number.isFinite(x.time) || /^[а-яё ]+$/.test(x.lost));
+      const own = (x) => x && Number.isFinite(x.a) && Number.isFinite(x.e) && (x.time === undefined ? /^[а-яё ]+$/.test(x.lost) : Number.isFinite(x.time));
       Object.keys(tries).forEach((k) => { tries[k] = [].concat(tries[k]).filter(own); });
       const saved = RA.store.get('program.split', 0);
       if (saved) root.style.setProperty('--split', saved + '%');

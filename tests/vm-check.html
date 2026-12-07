@@ -166,8 +166,8 @@
     check(`program ${i + 1}: loads whole and quietly, fits 560 px at scale 0.675, the starter has its note`, !why.length && !noise.length, why.concat(noise).join(' | '));
   }
   // A task program against the fake motors, run to its end; returns the ticks it took. The sensor answers `colour` all the way:
-  // 5 is green, -1 is «нет цвета». What the bricks do is the simulator's business (js/sim.js), not the VM's.
-  const task = async (xml, colour = 5) => {
+  // 6 is green, -1 is «нет цвета». What the bricks do is the simulator's business (js/sim.js), not the VM's.
+  const task = async (xml, colour = 6) => {
     vm.stop(); fresh();
     state.color = colour;
     bl.load(xml);
@@ -201,12 +201,12 @@
   const red3 = went('E');
   await task(P[2].solution, 7);
   check('task 3 solution: red goes to 80, anything else to 0', red3 === times(80, 6) + ',0' && went('E') === times(0, 7) && done(), red3 + ' | ' + went('E'));
-  await task(P[3].starter, 5);
+  await task(P[3].starter, 6);
   const green4 = went('E');
   await task(P[3].starter, 3);
   check('task 4 starter: green goes to 45, a blue brick gets no turn', green4 === times(45, 10) + ',0' && went('E') === '0' && done(), green4 + ' | ' + went('E'));
   const five = [];
-  for (const [code, pos] of [[9, 80], [5, 45], [7, 0], [3, 290], [1, 320]]) {
+  for (const [code, pos] of [[9, 80], [6, 45], [7, 0], [3, 290], [1, 320]]) {
     await task(P[3].solution, code);
     five.push(went('E') === times(pos, 10) + ',0' && went('A') === times(FEED, 10) && done());
   }
@@ -511,7 +511,7 @@
   const portC = port('C', 'sensing');
   const isC = (code) => say(b('flippersensors_isColor', portC + menu('VALUE', 'sensing_color', code)));
   const refl = (cmp, n) => say(b('flippersensors_isReflectivity', portC + `<field name="COMPARATOR">${cmp}</field>` + number('VALUE', n)));
-  await run(start(isC(9), isC(5), say(b('flippersensors_color', portC)), say(b('flippersensors_reflectivity', portC)), refl('lt', 50), refl('gt', 50), refl('eq', 42)));
+  await run(start(isC(9), isC(6), say(b('flippersensors_color', portC)), say(b('flippersensors_reflectivity', portC)), refl('lt', 50), refl('gt', 50), refl('eq', 42)));
   check('colour: red yes, green no, code 9, light 42 % and < > =', says().join() === 'true,false,9,42,true,false,true' && !toasts.length, says().join());
   state.color = 0;
   await run(start(isC(0), isC(10), isC(-1)));

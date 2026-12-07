@@ -87,6 +87,8 @@ body[data-view="lesson"] { height: auto; min-height: 100%; }
 .les-bot__bench { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: stretch; }
 .les-bot__stage { position: relative; min-height: clamp(300px, 58vh, 760px); background: var(--paper); cursor: grab; }
 .les-bot__stage:active, .les-build__stage:active { cursor: grabbing; }
+/* The canvas stays in the flow on purpose: it holds its box at the tallest height reached, so the cards beside the two 3D
+   boxes can change their text without moving the buttons under them. The price: after the window narrows, a box stays tall. */
 .les-bot__panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .les-parts { display: flex; flex-wrap: wrap; gap: 8px; }
 .les-parts button {
@@ -195,6 +197,7 @@ body[data-view="lesson"] { height: auto; min-height: 100%; }
 
 .les-rail { display: flex; margin: 0; padding: 0; list-style: none; }
 .les-rail > li { min-width: 0; }
+.les-rail > li:last-child { min-width: max-content; }      /* its label «50–51» is wider than its two holes on a phone */
 .les-rail button {
   display: flex; align-items: center; justify-content: space-around; width: 100%; height: clamp(34px, 3.4vw, 44px); padding: 0 2px;
   border: 0; background: var(--magenta); box-shadow: inset 0 -3px 0 var(--magenta-deep); cursor: pointer;
@@ -360,6 +363,9 @@ body[data-view="lesson"] { height: auto; min-height: 100%; }
 .les-if__prog .blk-c { opacity: 0.4; transition: opacity 0.2s; }
 .les-if__prog .blk-c.is-on { opacity: 1; filter: drop-shadow(0 0 2px #ffd500) drop-shadow(0 0 6px #ffd500); }
 .les-code__prog { font-size: clamp(9px, min(0.62em, 2.2vw), 17px); }
+
+/* Ten columns are 99–108 px wide here and «сортировка» needs 98 at this size (108 at the full one). */
+@media (min-width: 1101px) and (max-width: 1199px) { .les-route button { font-size: 0.72em; } }
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 1100px) {

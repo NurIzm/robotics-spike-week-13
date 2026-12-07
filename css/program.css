@@ -22,7 +22,7 @@
 }
 .tasks__tab:hover { background: #fff; color: var(--ink); }
 .tasks__tab[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.tasks__name { min-width: 0; overflow: hidden; line-height: 1.05; }
+.tasks__name { min-width: 0; line-height: 1.05; }
 .tasks__pin { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--line); box-shadow: inset 0 2px 2px rgba(16, 32, 42, 0.25); }
 .tasks__tab[aria-pressed="true"] .tasks__pin { background: #33424d; }
 .tasks__tab.is-done .tasks__pin {
@@ -60,6 +60,9 @@
 .prog__tools button { width: 38px; height: 38px; padding: 7px; border: 0; border-radius: 10px; background: #fff; color: #6c7680; cursor: pointer; }
 .prog__tools button:hover { color: var(--ink); background: var(--mist); }
 .prog__tools svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* No room beside the palette for the tools and the run buttons in one row (js/program.js, setSplit): the tools go above, as on a phone. */
+.is-tight .prog__tools { left: auto; right: 12px; bottom: 80px; width: 104px; flex-wrap: wrap; justify-content: flex-end; }
+.is-tight .prog__toolgap { display: none; }
 .prog__toolgap { width: 1px; height: 26px; margin: 0 6px; background: var(--line); }
 .prog__run { position: absolute; z-index: 45; right: 26px; bottom: 26px; display: flex; gap: 14px; }
 .prog__round {
@@ -103,7 +106,7 @@
 
 /* Under the 3D view: the hub, the colour sensor's reading, the motors and the run. */
 .hubp {
-  flex: none; display: grid; grid-template-columns: auto minmax(150px, 190px) minmax(0, 1fr); grid-template-areas: "hub lens ports";
+  flex: none; display: grid; grid-template-columns: auto minmax(150px, 190px) minmax(min-content, 1fr); grid-template-areas: "hub lens ports";
   gap: 8px 14px; padding: 8px 12px 10px; background: var(--paper); border-top: 1px solid var(--line);
 }
 /* The hub, drawn upright: screen on top, the pill with its three buttons below. */
@@ -132,7 +135,7 @@
 /* The motors as the SPIKE app shows them, then the run: time, bricks left, sorted and missed. */
 .ports { grid-area: ports; min-width: 0; display: grid; gap: 6px; align-content: start; font-size: 13px; line-height: 1.3; }
 .ports__motors { border-collapse: collapse; width: 100%; max-width: 250px; }
-.ports__motors th { padding: 0 0 2px; font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: right; }
+.ports__motors th { padding: 0 0 2px 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: right; }
 .ports__motors th[scope="row"] { padding: 1px 0; font-size: 14px; font-weight: 800; color: var(--ink); text-align: left; white-space: nowrap; }
 .ports__motors th span { font-size: 12px; font-weight: 600; color: var(--ink-2); }
 .ports__motors td { padding: 1px 0 1px 6px; text-align: right; color: var(--ink-2); white-space: nowrap; }

@@ -98,7 +98,6 @@
 .ex__common { padding: 10px 12px; border-radius: 10px; background: var(--yellow); line-height: 1.3; }
 .ex__common b { display: block; font-weight: 800; }
 .ex__next { align-self: stretch; margin-top: auto; }
-.ex__stage .no-webgl { right: 88px; }
 
 @media (max-width: 1180px) {
   .ex__step { padding-top: 16px; font-size: 0; }

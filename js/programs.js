@@ -1,7 +1,7 @@
 // The task programs of the program view: RA.PROGRAMS[n] = {starter, solution}, Blockly XML, in the order of the six tasks.
 (function () {
   // Colour codes and motor E's positions for their chambers, in the order of the model's own program.
-  const FIVE = [[9, 80], [5, 45], [7, 0], [3, 290], [1, 320]];
+  const FIVE = [[9, 80], [6, 45], [7, 0], [3, 290], [1, 320]];
   const SLOW = 15;                                   // %: the speed the model's program gives both motors
   // Task 5's solution, 19.3 s in the simulator against the limit of 20 (js/program.js has the other numbers): the light cradle
   // runs fast, the heavy top stays well under the 43 % that throw bricks out, and the pause before the drop shrinks to 0.1 s.
@@ -29,10 +29,11 @@
   const at = (x, y, xml) => xml.replace('<block', `<block x="${x}" y="${y}"`);
   const xml = (...tops) => `<xml>${tops.join('')}</xml>`;
 
-  // A stack under the start hat. A starter carries its task as a pinned note above the hat, as wide as the workspace shows
-  // at the palette's scale (0.675) when it is 500 px wide; the hat then sits where blocks.js's clean-up puts it.
+  // A stack under the start hat. A starter carries its task as a pinned note above the hat, narrow enough for the workspace
+  // of a 1024 px window (the note is 317 px wide at the palette's scale of 0.675); the hat then sits where blocks.js's
+  // clean-up puts it.
   const stack = (text, ...blocks) => at(48, text ? 116 : 48, chain(block('flipperevents_whenProgramStarts',
-    text && `<comment pinned="true" w="680" h="96" x="48" y="10" minimized="false">${text}</comment>`), ...blocks));
+    text && `<comment pinned="true" w="460" h="96" x="48" y="10" minimized="false">${text}</comment>`), ...blocks));
   // Motor blocks: `ports` is A, E or AE.
   const ports = (p) => menu('PORT', 'motor_multiple-port', p);
   const speed = (p, v) => block('flippermotor_motorSetSpeed', ports(p) + num('SPEED', v));

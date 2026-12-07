@@ -37,6 +37,8 @@ p { margin: 0; }
 a { color: var(--azure-deep); }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--azure); outline-offset: 2px; border-radius: 4px; }
+/* Shift+Tab must not leave the focused control under the sticky top bar. */
+.view :is(a, button, input, [tabindex]) { scroll-margin-top: calc(var(--topbar-h) + 8px); }
 
 .topbar {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;

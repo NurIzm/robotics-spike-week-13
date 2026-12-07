@@ -14,7 +14,7 @@
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   const over = (name) => name.replace(/[ыи]й$/, (m) => m[0] + 'м');   // «над зелёным отсеком»
   // The five colours in the order of the model's program: красный 80, зелёный 45, жёлтый 0, синий 290, фиолетовый 320.
-  const FIVE = [9, 5, 7, 3, 1].map(byCode);
+  const FIVE = [9, 6, 7, 3, 1].map(byCode);
   // As the simulator on the «Программа» screen (js/sim.js): the cradle takes a brick up to 2°, the sensor sees it within 12° of 45, past 75° it falls.
   const TAKE = 2, SHOW = 12, DROP = 75;
 
@@ -121,7 +121,7 @@
       $('#les-bins-out', root).textContent = b.position;
       $('#les-bins-say', root).textContent = !b.angle ? `${cap(b.name)} отсек прямо перед моделью: это положение 0.`
         : b.angle > 0 ? `${cap(b.name)} отсек справа: верх поворачивается на ${b.angle}° от нуля. Это положение ${b.position}.`
-        : `${cap(b.name)} отсек слева: это ${-b.angle}° в другую сторону от нуля. Положения считают по кругу от 0 до 359, поэтому 360 − ${-b.angle} = ${b.position}. «Самым коротким путём» мотор идёт туда через ноль, а не длинной дорогой вокруг.`;
+        : `${cap(b.name)} отсек слева: это ${-b.angle}° в другую сторону от нуля. Положения считают по кругу от 0 до 359, поэтому 360 − ${-b.angle} = ${b.position}. От нуля «самым коротким путём» мотор пройдёт эти ${-b.angle}°, а не ${b.position}° длинной дорогой вокруг.`;
       $$('[data-bin]', list).forEach((el) => el.setAttribute('aria-pressed', el.dataset.bin === b.id));
       if (!live) { now = b.angle; draw(); }
       else if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -393,7 +393,7 @@
     };
     const paintLast = () => {
       const past = RA.store.get('lessonQuiz', null);
-      lastLine.textContent = past ? `Прошлый результат: ${past.score} из ${past.total}` : '';
+      lastLine.textContent = past && past.total === QUIZ.length && Number.isInteger(past.score) && VERDICT[past.score] ? `Прошлый результат: ${past.score} из ${past.total}` : '';
     };
     const ask = () => {
       const q = QUIZ[i];

@@ -13,10 +13,11 @@
   // A 100 % and E 40 % 19.1 s. With every pause but the one at 355 taken out: 16.5 s. From 43 % the top throws bricks out.
   const LIMIT = 20;        // task 5: s until the last of the ten bricks lies in its chamber
   const quick = (time) => +time.toFixed(1) < LIMIT;         // judged by the number the pupil sees
-  const SEEN = 3;          // task 1: sensor readings of a brick that count as «датчик его увидел»
+  const SEEN = 2;          // task 1: 0.01 s steps a brick stands in front of the sensor that count as «датчик его увидел»
   const HOME = 3;          // ° either side of position 0 that count as «верх вернулся»
   const QUIET = 20;        // s without a landed brick before the check stops the run and says why
   const AFTER = 6;         // s a program may go on after the last brick before the check stops waiting for its end
+  const tail = (t) => t === 1 || t === 5;                   // tasks 2 and 6 are judged by how the program ends: they get QUIET s for it
   const KEEP = 5;          // rows in the table of attempts
   const comma = (v, d = 1) => v.toFixed(d).replace('.', ',');
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
@@ -24,6 +25,13 @@
   const shuffle = (list) => {
     const a = list.slice();
     for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; }
+    return a;
+  };
+  // A row that begins with all the bricks of one colour would let a program without that colour's branch pass by luck:
+  // the top starts over the yellow chamber, and a program can park it over another one first. Such a row is shuffled again.
+  const mixed = (list) => {
+    let a;
+    do a = shuffle(list); while (a.lastIndexOf(a[0]) < a.filter((c) => c === a[0]).length);
     return a;
   };
 
@@ -39,12 +47,12 @@
       hint: 'Положения мотора E написаны на плане в углу: зелёный отсек — 45. Поставь «E перейти самым коротким путём в положение 45» перед циклом, а после цикла такой же блок с положением 0.',
       ready: 'Нажми запуск и смотри, куда падают кубики.',
       done: 'Все три кубика в зелёном отсеке, и верх вернулся в положение 0.' },
-    { title: 'Только красные', bricks: () => shuffle([RED, RED, RED, YELLOW, YELLOW, YELLOW]),
+    { title: 'Только красные', bricks: () => mixed([RED, RED, RED, YELLOW, YELLOW, YELLOW]),
       goal: 'В жёлобе вперемешку красные и жёлтые кубики. Красные должны упасть в красный отсек (положение 80), жёлтые в жёлтый (положение 0). Какой кубик в лотке, скажет датчик цвета.',
       hint: 'Условие «C цвет красный?» уже стоит в блоке «если … иначе». В «если» положи «E перейти самым коротким путём в положение 80», в «иначе» такой же блок с положением 0.',
       ready: 'Нажми запуск. Кубики каждый раз лежат в новом порядке.',
       done: 'Выборка работает: красные кубики в красном отсеке, жёлтые в жёлтом. Датчик узнаёт цвет, а условие выбирает положение.' },
-    { title: 'Пять цветов', bricks: () => shuffle(ORDER),
+    { title: 'Пять цветов', bricks: () => mixed(ORDER),
       goal: 'Теперь в жёлобе все десять кубиков пяти цветов. Каждый должен упасть в отсек своего цвета. Условия для красного и зелёного готовы, добавь ещё три.',
       hint: 'Каждому цвету нужен свой блок «если … то» с условием «C цвет …?» и блоком мотора E внутри. Положения: жёлтый — 0, синий — 290, фиолетовый — 320. Готовый «если» можно скопировать: нажми на него правой кнопкой мыши или подержи палец и выбери «Дублировать». Вместе с ним копируются блоки, которые стоят ниже: лишние перетащи обратно к списку блоков слева. Все пять «если» стоят подряд, перед «ждать 0.5».',
       ready: 'Нажми запуск. Положения отсеков написаны на плане в углу.',
@@ -53,10 +61,10 @@
       goal: `Сортировщик работает медленно. Разложи все десять кубиков быстрее чем за ${LIMIT} секунд: меняй скорости моторов и паузы.`,
       hint: 'Скорость можно задать каждому мотору отдельно: «A задать скорость …» и «E задать скорость …». Лоток лёгкий, ему можно больше. Верх тяжёлый: если он повернётся слишком быстро, кубик вылетит из лотка. Пауза 0.5 длиннее, чем нужно. А паузу после положения 355 оставь: кубику нужно время, чтобы съехать на лоток.',
       ready: 'Нажми запуск. Кубики здесь всегда лежат в одном порядке, и попытки можно сравнивать: каждая попадёт в таблицу.' },
-    { title: 'Пока есть кубики', bricks: () => shuffle(ORDER).slice(0, 4 + Math.floor(Math.random() * 6)),
+    { title: 'Пока есть кубики', bricks: () => shuffle(ORDER).slice(0, 4 + Math.floor(Math.random() * 5)),
       goal: 'Сколько кубиков в жёлобе, заранее неизвестно: при каждом запуске их другое число. Сделай так, чтобы сортировщик разложил все кубики и остановился сам, когда они кончатся.',
       hint: 'Когда лоток поднялся пустым, датчик отвечает «нет цвета». Вместо «повторить 10 раз» возьми «повторять пока не» с условием «C цвет нет цвета?». Первый кубик нужно взять и показать датчику ещё до цикла, а следующий — в конце каждого повтора.',
-      ready: 'Нажми запуск. В жёлобе окажется от 4 до 9 кубиков.',
+      ready: 'Нажми запуск. В жёлобе окажется от 4 до 8 кубиков.',
       done: 'Все кубики разложены, и сортировщик остановился сам: цикл работал, пока датчик видел кубик.' },
   ];
   const program = (i, kind) => ((RA.PROGRAMS || [])[i] || {})[kind] || '<xml></xml>';
@@ -117,7 +125,7 @@
   };
   // Why a brick lies where it should not.
   const slip = (b) => (b.far ? 'Кубик вылетел из лотка: верх поворачивался слишком быстро. Убавь скорость мотора E.'
-    : `${cap(bin(b.c).name)} кубик упал ${b.bin < 0 ? 'мимо отсеков' : `в ${BINS[b.bin].name} отсек`}: верх стоял в положении ${b.pos}. ${cap(bin(b.c).name)} отсек — положение ${bin(b.c).position}.`);
+    : `${cap(bin(b.c).name)} кубик упал ${b.bin < 0 ? 'мимо отсеков' : `в ${BINS[b.bin].name} отсек`}: верх был в положении ${b.pos}. ${cap(bin(b.c).name)} отсек — положение ${bin(b.c).position}.`);
   // Every brick lies in its own chamber. `ended`: the program came to its end by itself.
   const finish = (r, ended) => {
     watch.done = true;
@@ -130,6 +138,8 @@
       return warn(`Десять кубиков за ${comma(time)} с, а нужно быстрее ${LIMIT} с. Прибавь моторам скорость и убери лишние паузы.`);
     }
     if (task === 5 && !ended) return warn('Все кубики разложены, но программа всё ещё работает. Она должна закончиться сама, когда датчик увидит «нет цвета».');
+    // Task 6: the program never read the sensor while it looked at the empty cradle, so it cannot know that the bricks are over: it counted.
+    if (task === 5 && !r.asked) return warn('Все кубики разложены, но программа не спросила датчик, остались ли ещё: она повторила шаги ровно столько раз, сколько кубиков оказалось в жёлобе. При другом числе кубиков так не выйдет. Пусть цикл работает, пока датчик не увидит «нет цвета».');
     solved(task, TASKS[task].done);
   };
   const check = (r) => {
@@ -153,15 +163,38 @@
       }
       if (task === 5) return end('Лоток качнулся впустую: кубики кончились, а программа продолжает работать. Она должна заметить, что датчик видит «нет цвета».');
     }
+    // Task 6: the program saw the empty cradle at the sensor and went on.
+    if (task === 5 && r.blank > 1) return end('Лоток второй раз поднялся к датчику пустым: кубики кончились, а программа продолжает работать. Она должна закончиться, как только датчик увидит «нет цвета».');
     const all = n === r.total;
     if (vm.running || !sim.still) {
-      if (all && r.time - watch.at > AFTER) finish(r, false);
-      else if (!all && r.time - (watch.at || 0) > QUIET) end(`Уже ${QUIET} секунд не упал ни один кубик. Проверь положения мотора A: 355 — взять кубик, 45 — показать датчику, 90 — сбросить.`);
+      if (all && r.time - watch.at > (tail(task) ? QUIET : AFTER)) finish(r, false);
+      else if (!all && r.time - (watch.at || 0) > QUIET) end(`Уже ${QUIET} секунд не упал ни один кубик. Проверь скорость моторов и положения мотора A: 355 — взять кубик, 45 — показать датчику, 90 — сбросить.`);
       return;
     }
     if (all) return finish(r, true);
     watch.done = true;
+    if (!r.top.A) {
+      // Motor A got no command. Task 6's usual slip: the program asks about «нет цвета» while the cradle is still down.
+      const hat = bl.workspace.getTopBlocks().find((b) => b.type === 'flipperevents_whenProgramStarts');
+      const own = hat ? Blockly.Xml.domToText(Blockly.Xml.blockToDom(hat)) : '';
+      // Not when something else explains the still cradle: speed 0, or the blocks moved motor E in its place.
+      const loop = own.includes('type="control_repeat_until"');
+      const early = task === 5 && !r.top.E && sim.hw.motors.A.defaultSpeed && (loop || own.includes('sensing_color-selector">-1<'));
+      return warn(!early ? 'Программа закончилась, а лоток не двигался. Проверь: блоки прицеплены к блоку «когда запускается подпрограмма», в блоках мотора выбран порт A, скорость больше 0.'
+        : 'Программа закончилась сразу, лоток не двигался. В начале лоток опущен, и датчик видит «нет цвета», ' + (loop
+          ? 'поэтому цикл «повторять пока не» не сделал ни одного повтора. Первый кубик возьми и покажи датчику ещё до цикла.'
+          : 'поэтому программа сразу остановилась. Сначала возьми кубик и покажи его датчику, а потом спрашивай датчик про «нет цвета».'));
+    }
     if (task === 0 && !n) return warn('Кубик не упал: после положения 45 лоток должен дойти до положения 90.');
+    if (task === 5) {
+      // The cradle stands at the sensor with nothing in it though bricks are left: the next one did not slide onto it.
+      if (Math.abs(sim.hw.motors.A.position - 45) <= 12 && sim.sensor.color < 0) return warn(`Программа закончилась, а в жёлобе ещё ${bricks(r.left)}. Лоток поднялся к датчику пустым: кубик не успел на него съехать. Опусти лоток в положение 355 и подожди там 0.1 секунды.`);
+      // «повторить … раз» and no question about «нет цвета»: the program counts the bricks instead of asking the sensor.
+      const xml = bl.save(), counts = xml.includes('type="control_repeat"') && !xml.includes('sensing_color-selector">-1<');
+      return warn(`Программа закончилась, а в жёлобе ещё ${bricks(r.left)}. ` + (counts
+        ? 'Сколько кубиков будет в жёлобе, заранее неизвестно, поэтому число повторов задать нельзя. Пусть цикл работает, пока датчик не увидит «нет цвета».'
+        : 'Она должна работать, пока датчик видит кубик: когда программа спрашивает датчик, следующий кубик уже должен быть поднят к нему.'));
+    }
     warn(`Программа закончилась, а в жёлобе ещё ${bricks(r.left)}. Шаги подавателя должны повторяться для каждого кубика.`);
   };
 
@@ -176,7 +209,8 @@
     const s = sim.sensor, r = sim.run;
     show('#lens-color', s.name);
     if (s.css !== lastCss) { lastCss = s.css; $('#lens-swatch').style.background = s.css; }
-    show('#run-time', comma(r.time));
+    // Once every brick is down the panel names the same time as the verdict: the last landing.
+    show('#run-time', comma(r.total && r.landed.length === r.total ? r.landed[r.total - 1].time : r.time));
     show('#run-left', r.left);
     show('#run-right', r.right);
     show('#run-wrong', r.wrong);
@@ -190,9 +224,17 @@
     vm.stop();
     load();
     sim.beginRun();
+    say(TASKS[task].ready);        // not the last run's verdict or «Программа остановлена» over a program that runs again
     vm.start();
   };
-  const startStop = () => { if (vm.running) vm.stop(); else play(); };
+  // Stopped by hand, the program did not come to its own end, so the check gives no verdict. One exception: every brick
+  // already lies in its chamber and the task does not ask how the program ends; then the check goes on and praises the run.
+  const cut = () => {
+    const r = sim.run;
+    if (vm.running && !watch.done && (tail(task) || r.landed.length < r.total)) { watch.done = true; say('Программа остановлена. Нажми запуск, чтобы начать сначала.'); }
+    vm.stop();
+  };
+  const startStop = () => { if (vm.running) cut(); else play(); };
   const onRun = (running) => {
     root.classList.toggle('is-running', running);
     if (running) watch = { ran: true };
@@ -210,8 +252,9 @@
 
   /* ---------- Tasks: each has its own program ---------- */
   const loadProgram = (i) => {
-    const starter = program(i, 'starter');
-    try { bl.load(RA.store.get(key(i), null) || starter); } catch (e) { bl.load(starter); }
+    const starter = program(i, 'starter'), kept = RA.store.get(key(i), null);
+    // Green was colour 5 in the first published version and is 6 now: a program kept from then would wait for a colour no brick has.
+    try { bl.load(typeof kept === 'string' && kept ? kept.replace(/_color-selector">5</g, '_color-selector">6<') : starter); } catch (e) { bl.load(starter); }
   };
   const select = (i, first) => {
     if (!first) RA.store.set(key(task), bl.save());
@@ -235,8 +278,11 @@
     const w = root.clientWidth, min = ((bl.workspace.getMetrics().absoluteLeft + 345) / w) * 100, max = 100 - (320 / w) * 100;
     pct = Math.min(max, Math.max(min, pct));
     root.style.setProperty('--split', pct + '%');
+    // A window narrowed after loading keeps its wide palette, and both limits cannot hold: the tools then move above the run buttons.
+    root.classList.toggle('is-tight', min > max);
     return pct;
   };
+  const fitSplit = () => setSplit(RA.store.get('program.split', 0) || 58);      // 58 is the stylesheet's own value
 
   const build = () => {
     const tabs = $('#task-tabs');
@@ -262,7 +308,7 @@
     $('#task-solution').onclick = () => {
       Blockly.confirm('Заменить твою программу готовым решением? Твои блоки пропадут.', (ok) => {
         if (!ok) return;
-        vm.stop();
+        cut();
         bl.load(program(task, 'solution'));
         say('Решение загружено. Нажми запуск и проверь.');
       });
@@ -276,7 +322,7 @@
     };
 
     $('#prog-play').onclick = play;
-    $('#prog-stop').onclick = () => vm.stop();
+    $('#prog-stop').onclick = cut;
     $('#hub-center').onclick = startStop;
     $('#prog-home').onclick = () => { vm.stop(); load(); newRound(); };
 
@@ -288,7 +334,10 @@
     ['left', 'right'].forEach((side) => {
       const b = $('#hub-' + side);
       b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); sim.press(side, true); });
-      ['pointerup', 'pointercancel'].forEach((n) => b.addEventListener(n, () => sim.press(side, false)));
+      // blur: a key held down while the focus moves away gets no keyup here, and the button would stay pressed for the program
+      ['pointerup', 'pointercancel', 'blur'].forEach((n) => b.addEventListener(n, () => sim.press(side, false)));
+      b.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) sim.press(side, true); });
+      b.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') sim.press(side, false); });
     });
 
     split = $('#prog-split');
@@ -316,6 +365,9 @@
       sim = RA.createSim($('#prog-stage'));
       build();
       tries = RA.store.get('program.tries', {});
+      // Only rows this page wrote itself: the table is filled as HTML, so anything else could break it or run as markup.
+      const own = (x) => x && Number.isFinite(x.a) && Number.isFinite(x.e) && (Number.isFinite(x.time) || /^[а-яё ]+$/.test(x.lost));
+      Object.keys(tries).forEach((k) => { tries[k] = [].concat(tries[k]).filter(own); });
       const saved = RA.store.get('program.split', 0);
       if (saved) root.style.setProperty('--split', saved + '%');
       const host = $('#prog-blockly');
@@ -326,16 +378,20 @@
       sim.hw.onEvent(onHw);
       sim.onTick = tick;
       wire();
-      select(Math.min(RA.store.get('program.task', 0), TASKS.length - 1), true);
+      // Blockly's own resize handler ran first and sized the workspace to the panel as it was before the split was fitted.
+      addEventListener('resize', () => { if (RA.current === 'program') { fitSplit(); Blockly.svgResize(bl.workspace); } });
+      const at = RA.store.get('program.task', 0);
+      select(Number.isInteger(at) && at >= 0 ? Math.min(at, TASKS.length - 1) : 0, true);
       // QA and the console reach the live objects here.
       RA.program = { sim, bl, vm, select, play, TASKS, LIMIT, get task() { return task; }, get watch() { return watch; }, get tries() { return tries; } };
     },
     enter() {
+      fitSplit();
       Blockly.svgResize(bl.workspace);
       sim.start();
     },
     leave() {
-      vm.stop();
+      cut();
       sim.stop();
       Blockly.hideChaff();
       Blockly.DropDownDiv.hideWithoutAnimation();

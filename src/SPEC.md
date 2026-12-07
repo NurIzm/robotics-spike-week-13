@@ -67,7 +67,7 @@ one (§3), and the tasks are about conditions: «если цвет … то» (�
   wrong places.
 - SPIKE conventions: a motor's position is an angle from 0 to 359; «перейти … в положение» turns to an angle, not by an
   angle; «самым коротким путём» chooses the shorter of the two ways round. The colour sensor's «цвет» mode answers with a
-  colour name or «нет цвета»; codes: 1 фиолетовый, 3 синий, 4 голубой, 5 зелёный, 7 жёлтый, 9 красный, 10 белый, 0 чёрный,
+  colour name or «нет цвета»; codes: 1 фиолетовый, 3 синий, 4 голубой, 6 зелёный, 7 жёлтый, 9 красный, 10 белый, 0 чёрный,
   −1 нет цвета.
 - Extra idea from the instruction: light the hub's centre button with the colour that was found.
 - Earlier lessons (the teacher's plan): week 5 the colour sensor reacting to colours; week 6 conditions («если … то») with two
@@ -116,7 +116,7 @@ r.setMatrix(arr|null), r.setCenterLight(css|null), r.hubButtons   // as week 12
 r.highlight(id|null), r.setExplode(t), r.STAGES, r.setBuildStage(n, t), r.update(dt)   // as week 12
 ```
 
-A brick in `setBricks`: `c` is its SPIKE colour code (1, 3, 5, 7, 9) and `at` is one of
+A brick in `setBricks`: `c` is its SPIKE colour code (1, 3, 6, 7, 9) and `at` is one of
 `{at:'chute', s}` (s = how far up the chute it lies, in bricks: 0 is the lowest place, the next is 1; fractions slide),
 `{at:'cradle'}` (rides in the cradle), `{at:'fall', angle, t, to}` (falling from the cradle at upper-part angle `angle`, t from
 0 to 1, towards `to`), `{at:'bin', bin, n}` (the n-th brick in chamber `bin`, 0-based) and `{at:'out', angle, n, far}` (missed:

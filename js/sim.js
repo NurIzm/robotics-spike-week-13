@@ -174,7 +174,7 @@
     const emit = (e) => { if (listener) listener(e); };
 
     /* ---------- The run: what happened since the program started ---------- */
-    const fresh = () => ({ on: false, begin: ticks, end: ticks, landed: [], empty: 0, stalls: 0, top: { A: 0, E: 0 } });
+    const fresh = () => ({ on: false, begin: ticks, end: ticks, landed: [], empty: 0, blank: 0, asked: false, stalls: 0, top: { A: 0, E: 0 } });
     let run = fresh(), stillFor = STILL, yawZero = 0;
 
     /* ---------- Motors A (the cradle) and E (the top) ---------- */
@@ -240,10 +240,9 @@
           return order({ by: (+deg || 0) * Math.sign(pct), speed: Math.abs(degS(pct)) }, true);
         },
         runForSeconds(sec, pct, dir = 1) { return order({ speed: degS(pct) * dir, sec: Math.max(0, +sec || 0) }, true); },
-        goTo(deg, mode, pct) { return pct ? order({ to: +deg || 0, mode, speed: Math.abs(degS(pct)) }, true) : Promise.resolve(); },
+        goTo(deg, mode, pct) { return pct ? order({ to: wrap(+deg) || 0, mode, speed: Math.abs(degS(pct)) }, true) : Promise.resolve(); },
         get position() { return turns(M.pos); },
         get speedPct() { return Math.round((M.vel / MAX) * 100); },
-        get powerPct() { return Math.round((M.want / MAX) * 100); },
         get defaultSpeed() { return M.def; },
         set defaultSpeed(v) { M.def = clamp(v, -100, 100); },
       };
@@ -253,7 +252,7 @@
 
     /* ---------- The bricks ---------- */
     // `queue` waits in the chute, lowest first; `held` lies in the cradle; `falling` are in the air; `down` have landed.
-    let loaded = r.ORDER, queue = [], held = null, falling = [], down = [], slide = 0, leave = 0, wasUp = false, sight = -1;
+    let loaded = r.ORDER, queue = [], held = null, falling = [], down = [], slide = 0, leave = 0, wasUp = false, wasBlank = false, sight = -1;
     // The brick leaves the cradle with the top at `angle`: into the chamber under it, or past the chambers.
     const drop = (angle, far) => {
       const bin = far ? -1 : binAt(angle), lies = (b) => b.bin === bin;
@@ -273,7 +272,7 @@
       // shortcut: an empty cradle reads «нет цвета». The real sensor then looks at the cradle's own azure beam from further
       // away and may name it; check on the real model before a lesson relies on it.
       sight = held && Math.abs(tau - FEEDER.show) <= SHOW ? held.c : -1;
-      if (sight >= 0) held.seen++;
+      if (sight >= 0 && !motors.A.vel) held.seen++;        // counted while the cradle stands: a brick swept past the lens is not shown to it
       if (held && tau > LIFTED && Math.abs(motors.E.vel) > FLING) drop(turn + Math.sign(motors.E.vel) * 20, true);
       else if (held && tau >= DROP_AT) { leave += STEP; if (leave >= LEAVE) drop(turn, false); }
       else leave = 0;
@@ -281,6 +280,10 @@
       const up = tau >= DROP_AT;
       if (up && !wasUp && !held) run.empty++;
       wasUp = up;
+      // The empty cradle stands in front of the sensor and the chute is empty: here a program can find out that the bricks
+      // are over. Counted once per visit.
+      if (held || queue.length || Math.abs(tau - FEEDER.show) > SHOW) wasBlank = false;
+      else if (!wasBlank && !motors.A.vel) { wasBlank = true; run.blank++; }
       falling.forEach((f) => { f.t += STEP / FALL; });
       while (falling.length && falling[0].t >= 1) {
         const f = falling.shift();
@@ -288,6 +291,8 @@
         run.landed.push({ c: f.c, bin: f.bin, far: f.far, seen: f.seen, pos: f.pos, time: (ticks - run.begin) * STEP });
       }
     };
+    // The program reads the sensor while it looks at the empty cradle and no brick is left: it asks whether the bricks are over.
+    const ask = () => { if (!held && !queue.length && Math.abs(motors.A.pos - FEEDER.show) <= SHOW) run.asked = true; };
     // What the model shows now, for js/robot.js.
     const picture = () => [
       ...(held ? [{ c: held.c, at: 'cradle' }] : []),
@@ -303,7 +308,8 @@
       motors.A.step();
       motors.E.step();
       bricks();
-      for (const p of ['A', 'E']) run.top[p] = Math.max(run.top[p], Math.abs(motors[p].api.powerPct));
+      // The fastest speed a block asked each motor for, in %: the table of task 5 shows it.
+      for (const p of ['A', 'E']) { const c = motors[p].cur; if (c && c.speed) run.top[p] = Math.max(run.top[p], Math.round((Math.abs(c.speed) / SPEED_100[p]) * 100)); }
       stillFor = Math.abs(motors.A.vel) < 1 && Math.abs(motors.E.vel) < 1 && !falling.length && !slide ? stillFor + STEP : 0;
 
       // Wake the program: its code runs right after this task and before the next step, once per step.
@@ -372,12 +378,14 @@
       ports: { A: 'motor', C: 'color', E: 'motor' },
       motors: { A: motors.A.api, E: motors.E.api },
       display,
-      centerLight(css) { r.setCenterLight(css); emit({ type: 'light', css }); },
+      // shortcut: a number is a brick's colour code, so «C цвет» in the block's slot lights the brick's colour as on the hub;
+      // the other codes (black, azure, white) turn the light off here. Add them if a lesson needs them.
+      centerLight(css) { const c = colorOf(css); css = c ? c.css : typeof css === 'number' ? null : css; r.setCenterLight(css); emit({ type: 'light', css }); },
       sound,
       sensors: {
-        color: () => sight,
+        color: () => { ask(); return sight; },
         // shortcut: a brick's brightness in the picture stands in for its reflected light; nothing in the lesson uses the number.
-        reflected: () => (sight < 0 ? 0 : Math.round(luma(rgb(colorOf(sight).css)) * 100)),
+        reflected: () => { ask(); return sight < 0 ? 0 : Math.round(luma(rgb(colorOf(sight).css)) * 100); },
         // The hub rides on the top. Its gyro counts clockwise as positive, and motor E's positions run the other way round.
         angle: (axis) => (axis === 'yaw' ? Math.round(wrap(yawZero - motors.E.pos)) : 0),
         resetYaw() { yawZero = motors.E.pos; },
@@ -419,7 +427,7 @@
       falling = [];
       down = [];
       slide = leave = yawZero = 0;
-      wasUp = false;
+      wasUp = wasBlank = false;
       sight = -1;
       stillFor = STILL;
       run = fresh();
@@ -447,7 +455,7 @@
     const paintMap = () => {
       const w = map.clientWidth;
       if (!w) return;
-      const key = [w, motors.E.pos.toFixed(1), Math.round(motors.A.pos / 3), held && held.c, queue.length, slide.toFixed(1), down.length].join();
+      const key = [w, motors.E.pos.toFixed(1), Math.round(motors.A.pos / 3), held && held.c, queue.join(''), slide.toFixed(1), down.length].join();
       if (key === mapKey) return;
       mapKey = key;
       const [x0, z0, x1, z1] = PLAN;
@@ -601,7 +609,7 @@
       get run() {
         const right = run.landed.filter((b) => b.bin >= 0 && BINS[b.bin].code === b.c).length;
         return { on: run.on, time: ((run.on ? ticks : run.end) - run.begin) * STEP, total: loaded.length, left: queue.length + (held ? 1 : 0),
-          landed: run.landed, right, wrong: run.landed.length - right, empty: run.empty, stalls: run.stalls, top: run.top };
+          landed: run.landed, right, wrong: run.landed.length - right, empty: run.empty, blank: run.blank, asked: run.asked, stalls: run.stalls, top: run.top };
       },
       start() {
         if (clock) return;

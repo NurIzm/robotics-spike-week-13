@@ -16,7 +16,10 @@
       if (key in mem) return mem[key];
       try {
         const raw = localStorage.getItem('sortirovka.' + key);
-        return raw === null ? fallback : JSON.parse(raw);
+        if (raw === null) return fallback;
+        const v = JSON.parse(raw);
+        // Only a value of the kind the caller expects: anything else was not written by this page.
+        return fallback != null && (v === null || typeof v !== typeof fallback || Array.isArray(v) !== Array.isArray(fallback)) ? fallback : v;
       } catch (e) { return fallback; }
     },
     set(key, value) {
@@ -116,9 +119,14 @@
     renderer.domElement.style.display = 'block';
     stage.renderer = renderer;
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(renderer), 0.04).texture;
-    pmrem.dispose();
+    const relight = () => {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(renderer), 0.04).texture;
+      pmrem.dispose();
+    };
+    relight();
+    // A lost WebGL context (a driver reset, a laptop waking up) takes this map with it: without it the model comes back dark.
+    renderer.domElement.addEventListener('webglcontextrestored', relight);
 
     const key = new THREE.DirectionalLight(0xffffff, 1.5);
     key.position.set(-30, 70, 45);

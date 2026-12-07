@@ -94,7 +94,7 @@
     colour: [swatch('красный', '#FF0000'), swatch('оранжевый', '#FF8A00'), swatch('жёлтый', '#FFE100'), swatch('зелёный', '#00C040'),
       swatch('голубой', '#25C7F7'), swatch('синий', '#0050FF'), swatch('фиолетовый', '#A030FF'), swatch('белый', '#FFFFFF'), swatch('чёрный', '#000000')],
     color: [swatch('фиолетовый', '#E700A7', '1'), swatch('синий', '#0090F5', '3'), swatch('голубой', '#77E8FF', '4'),
-      swatch('зелёный', '#00A845', '5'), swatch('жёлтый', '#FFE360', '7'), swatch('красный', '#FF000C', '9'),
+      swatch('зелёный', '#00A845', '6'), swatch('жёлтый', '#FFE360', '7'), swatch('красный', '#FF000C', '9'),
       swatch('белый', '#FFFFFF', '10'), swatch('чёрный', '#000000', '0'), swatch('нет цвета', '#FFFFFF', '-1', true)],
     // The four lights as [upper left, upper right, lower left, lower right] seen from the front: «● ○» lights the left eye.
     eyes: list('○ ○=0 0 0 0|● ○=100 0 100 0|○ ●=0 100 0 100|● ●=100 100 100 100'),
@@ -586,6 +586,25 @@
   // A slimmer sticky note, the left panel has no height to spare.
   Object.assign(Blockly.ScratchBubble, { TOP_BAR_HEIGHT: 20, MINIMIZE_ICON_SIZE: 20, DELETE_ICON_SIZE: 20 });
   Blockly.ScratchBlockComment.TEXTAREA_OFFSET = 8;
+
+  // A comma typed into a number is its decimal point: the numeric keypad types one in the Russian and Kazakh layouts,
+  // and scratch-blocks would drop it, so «0,1» became «01».
+  const typing = Blockly.FieldTextInput.prototype.onHtmlInputChange_;
+  Blockly.FieldTextInput.prototype.onHtmlInputChange_ = function (e) {
+    if (e.type === 'keypress' && e.key === ',' && this.restrictor_ && this.restrictor_.test('.')) {
+      e.preventDefault();
+      document.execCommand('insertText', false, '.');
+      return;
+    }
+    // Pasted text and a phone's keyboard send no keypress: the comma is already in the box.
+    const box = Blockly.FieldTextInput.htmlInput_;
+    if (box && box.value.includes(',') && this.restrictor_ && this.restrictor_.test('.')) {
+      const at = box.selectionStart;
+      box.value = box.value.replace(/,/g, '.');
+      box.setSelectionRange(at, at);
+    }
+    typing.call(this, e);
+  };
 
   const four = (c) => ({ primary: c[0], secondary: c[1], tertiary: c[2], quaternary: c[2] });
 

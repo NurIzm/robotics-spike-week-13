@@ -34,15 +34,15 @@
     { id: 'blue', name: 'синий', code: 3, css: '#1e6fd9', angle: -70, box: [-14.5, -0.5, -5.5, 5.75] },
     { id: 'violet', name: 'фиолетовый', code: 1, css: '#c0399f', angle: -40, box: [-14.5, 6.25, -5.5, 12.5] },
     { id: 'yellow', name: 'жёлтый', code: 7, css: '#f7cf14', angle: 0, box: [-4.5, 8.5, 4.5, 13.5] },
-    { id: 'green', name: 'зелёный', code: 5, css: '#1f9d55', angle: 45, box: [5.5, 5.25, 14.5, 11.5] },
+    { id: 'green', name: 'зелёный', code: 6, css: '#1f9d55', angle: 45, box: [5.5, 5.25, 14.5, 11.5] },
     { id: 'red', name: 'красный', code: 9, css: '#e2342b', angle: 80, box: [5.5, -1.5, 14.5, 4.75] },
   ];
   BINS.forEach((b) => { b.position = (b.angle + 360) % 360; });
-  const ORDER = [5, 3, 7, 9, 1, 5, 3, 7, 9, 1];           // the ten bricks in the chute, lowest first, as the instruction shows them
+  const ORDER = [6, 3, 7, 9, 1, 6, 3, 7, 9, 1];           // the ten bricks in the chute, lowest first, as the instruction shows them
 
   const STAGES = [
-    { id: 'base', title: 'Основание с отсеками', steps: 'шаги 1–6', parts: 'Две голубые рамки 11 × 15, пурпурная рамка 7 × 11, две жёлтые оси, чёрные балки на 15 отверстий',
-      text: 'Положи пурпурную рамку и закрепи на её углах две голубые. Под их внешние края поставь чёрные балки. Жёлтые оси делят каждую голубую рамку пополам: получается пять отсеков.' },
+    { id: 'base', title: 'Основание с отсеками', steps: 'шаги 1–6', parts: 'Две голубые рамки 11 × 15, пурпурная рамка 7 × 11, две пурпурные балки на 11 отверстий, две чёрные балки на 15 отверстий, две жёлтые оси',
+      text: 'Основание собирай перевёрнутым: положи пурпурную рамку и закрепи на её углах две голубые, а на их внешние края поставь чёрные балки. Жёлтые оси делят каждую голубую рамку пополам: получается пять отсеков. Потом переверни основание: пурпурная рамка окажется сверху.' },
     { id: 'turntable', title: 'Поворотная опора', steps: 'шаги 7–13', parts: 'Колесо с голубой шиной, серая шестерня, чёрный квадратный соединитель, две голубые балки на 7 отверстий, вторая пурпурная рамка',
       text: 'Положи колесо плашмя: его шина будет держать модель на столе. Сверху поставь шестерню и соединитель, а над ними на четырёх ножках закрепи вторую пурпурную рамку.' },
     { id: 'drive', title: 'Большой мотор и хаб', steps: 'шаги 14–19', parts: 'Большой мотор, жёлтая ось, хаб, серые соединители, жёлтая изогнутая балка',
@@ -53,7 +53,7 @@
       text: 'Собери белый валик и поставь его поперёк жёлоба над лотком. Поставь жёлоб на модель и закрепи второй жёлтой балкой.' },
     { id: 'feeder', title: 'Мотор подавателя и датчик цвета', steps: 'шаги 42–49', parts: 'Средний мотор, датчик цвета, белые угловые соединители, чёрные штифты',
       text: 'Проверь метки на среднем моторе: положение 0. Надень мотор на ось лотка, а датчик цвета закрепи перед лотком, окошком к кубику. Кабель мотора вставь в порт A, кабель датчика в порт C.' },
-    { id: 'bricks', title: 'Кубики', steps: 'шаги 50–51', parts: 'Десять кубиков 2 × 4: по два зелёных, синих, жёлтых, красных и фиолетовых',
+    { id: 'bricks', title: 'Кубики', steps: 'шаги 50–51', parts: 'Десять кубиков 2 × 4: по два зелёных, синих, жёлтых, красных и пурпурных',
       text: 'Положи в жёлоб десять кубиков в один ряд, шипами вверх. Модель готова.' },
   ];
 
@@ -64,7 +64,10 @@
   const SEAT = [0, 1.1, -1.5];                 // a brick's middle in the cradle; s places up the chute it lies 2 s further
   const SHOW = FEEDER.show * DEG;              // the cradle's tilt when the brick faces the sensor
   // The frames' outlines [x0, z0, x1, z1, top]: a brick that misses the chambers lies on one of them, or on the table.
-  const FRAMES = [[-15.5, -1.5, -4.5, 13.5, 2], [4.5, -2.5, 15.5, 12.5, 2], [-5.5, 7.5, 5.5, 14.5, 1]];
+  // shortcut: the left frame stands one module nearer the front than the right one; in the instruction the two are level.
+  // With level frames the instruction's 290 would drop the blue brick on the edge of its chamber, so on the real model the
+  // drop point must sit off the turning axis. Measure both there, then level the frames here, in BINS and in baseSide.
+  const FRAMES = [[-15.5, -1.5, -4.5, 13.5, 2], [4.5, -2.5, 15.5, 12.5, 2], [-5.5, 7.5, 5.5, 14.5, 3]];
   const PALE = new T.Color('#cddae2');
   const RING_OFF = '#ece3bd';
   const LED_X = -6.25, LED_PITCH = 0.84;
@@ -270,14 +273,15 @@
     };
     const axleX = (add, mat, x0, x1, y, z, r = 0.2) => add(mat, cyl(r, x1 - x0, 8), (x0 + x1) / 2, y, z, 0, 0, Q);
 
-    /* ---------- Stage 1: the base. A magenta frame on the table, two azure frames on its back corners ---------- */
+    /* ---------- Stage 1: the base. Two azure frames on black beams, a magenta frame on top of their front corners ---------- */
     const FRAME_A = frame(11, 15), FRAME_M = frame(11, 7);
     const baseMid = piece('base', 'base', 0, [0, 5, 7], [0, 0, 5], (add) => {
-      add(M.magenta, FRAME_M, 0, 0, 11);
-      sideHoles(add, 'magenta', 11, 7, 0, 0.5, 11);
-      putBeam(add, 'magenta', 11, [-5, 1.5, 14], [1, 0, 0], [0, 0, 1]);          // a second layer along the front edge
-      add(M.grey, box(2, 0.9, 0.5, 0.2, 2), 0, 0.5, 14.74);
-      for (const x of [-0.5, 0.5]) dimple(add, M.greyRim, M.greyHole, x, 0.5, 14.99, '+z');
+      add(M.magenta, FRAME_M, 0, 2, 11);
+      sideHoles(add, 'magenta', 11, 7, 0, 2.5, 11);
+      // Two beams on the table: under the frame's front edge, and under the azure frames' corners at its back edge.
+      for (const z of [14, 8]) putBeam(add, 'magenta', 11, [-5, 0.5, z], [1, 0, 0], [0, 1, 0]);
+      add(M.grey, box(2, 1, 0.9, 0.2, 2), 0, 1.5, 14);                            // the connector between the two layers
+      for (const x of [-0.5, 0.5]) dimple(add, M.greyRim, M.greyHole, x, 1.5, 14.45, '+z');
     });
     // An azure frame 11 × 15 one module up, a black beam under its outer edge and a yellow axle across its middle.
     const baseSide = (side, cz) => piece('base', 'base', 0, [side * 9, 5, 0], [side * 5, 0, 0], (add) => {

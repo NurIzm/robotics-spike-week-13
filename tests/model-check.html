@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Модель сортировщика</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #eef1f3; font: 14px/1.4 system-ui, sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  #info { position: fixed; left: 12px; top: 10px; background: #fffc; padding: 6px 10px; border-radius: 8px; }
+</style>
+<div id="stage"></div>
+<div id="info"></div>
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/three-addons.js"></script>
+<script src="../js/core.js"></script>
+<script src="../js/robot.js"></script>
+<script>
+// The model alone, to look at from any side. In the address: ?turn=45&feed=90&stage=3&explode=1&labels=1&az=30&el=25&d=110
+(function () {
+  const q = new URLSearchParams(location.search), num = (k, d) => (q.has(k) ? +q.get(k) : d);
+  const robot = RA.createRobot();
+  const stage = RA.stage(document.getElementById('stage'), { fov: 24, target: [0, 6, 2], shadowBox: 40 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#f4f5f6', roughness: 0.9 }));
+  floor.receiveShadow = true;
+  floor.position.y = -0.01;
+  stage.scene.add(robot.group, floor);
+  const look = (az, el, d, target) => {
+    const a = az * Math.PI / 180, e = el * Math.PI / 180, t = target || [0, 6, 2];
+    stage.camera.position.set(t[0] + d * Math.sin(a) * Math.cos(e), t[1] + d * Math.sin(e), t[2] + d * Math.cos(a) * Math.cos(e));
+    if (stage.controls) { stage.controls.target.set(...t); stage.controls.update(); }
+  };
+  robot.setTurn(num('turn', 0));
+  robot.setFeeder(num('feed', 0));
+  if (q.has('stage')) robot.setBuildStage(num('stage', 6), num('t', 1));
+  robot.setExplode(num('explode', 0));
+  robot.setLabels(q.get('labels') === '1');
+  robot.setSensorLight(q.get('light') === '1');
+  look(num('az', 30), num('el', 25), num('d', 110));
+  let tris = 0;
+  robot.group.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+  document.getElementById('info').textContent = 'Треугольников: ' + Math.round(tris);
+  stage.frame((dt) => robot.update(dt));
+  stage.start();
+  window.M = { robot, stage, look, tris: Math.round(tris) };
+})();
+</script>
+</html>

@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Сортировщик</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/start.css">
+<link rel="stylesheet" href="css/lesson.css">
+<link rel="stylesheet" href="css/examples.css">
+<link rel="stylesheet" href="css/blocks.css">
+<link rel="stylesheet" href="css/program.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="topbar__brand" href="#start" aria-label="Сортировщик, на старт">
+    <span class="topbar__week">Неделя 13</span>
+    <span class="topbar__topic">Манипуляторы и автономия</span>
+  </a>
+  <nav class="beam" aria-label="Разделы урока">
+    <a class="beam__stop" href="#start" data-view="start"><span class="beam__hole"></span><span class="beam__label">Старт</span></a>
+    <a class="beam__stop" href="#lesson" data-view="lesson"><span class="beam__hole"></span><span class="beam__label">Урок</span></a>
+    <a class="beam__stop" href="#examples" data-view="examples"><span class="beam__hole"></span><span class="beam__label">В жизни</span></a>
+    <a class="beam__stop" href="#program" data-view="program"><span class="beam__hole"></span><span class="beam__label">Программа</span></a>
+  </nav>
+</header>
+<main>
+<section id="view-start" class="view" aria-label="Старт">
+<div class="hero">
+  <p class="hero__kicker">Сортировка по цвету</p>
+  <h1 class="hero__title">Сортировщик</h1>
+  <div class="hero__stage" role="img" aria-label="Трёхмерная модель сортировщика из набора LEGO SPIKE Prime: кубики съезжают по жёлобу, датчик цвета узнаёт цвет каждого, а верхняя часть поворачивается и сбрасывает кубик в отсек его цвета. Модель можно вращать мышью или пальцем."></div>
+  <div class="hero__foot">
+    <dl class="hero__specs">
+      <div><dt>Моторы</dt><dd>A, E</dd></div>
+      <div><dt>Датчик цвета</dt><dd>C</dd></div>
+      <div><dt>Шагов сборки</dt><dd>51</dd></div>
+      <div><dt>Время</dt><dd>1 час</dd></div>
+    </dl>
+    <a class="btn btn--primary hero__go" href="#lesson">Начать урок</a>
+  </div>
+</div>
+
+</section>
+<section id="view-lesson" class="view" aria-label="Урок" hidden>
+<div class="les">
+
+<svg class="les-defs" aria-hidden="true">
+  <symbol id="les-ico-colour" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" rx="5" fill="#fff" stroke="currentColor" stroke-width="1.5"/><circle cx="24" cy="24" r="13.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="9.5" fill="currentColor"/></symbol>
+  <symbol id="les-ico-motor" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#fff" stroke="currentColor" stroke-width="1.5"/><circle cx="24" cy="24" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 9h.01M24 39h.01M9 24h.01M39 24h.01" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="les-ico-play" viewBox="0 0 48 48"><path d="M17 13 35 24 17 35z" fill="#fff" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></symbol>
+  <!-- Week 9's Роборука from the side: hub, frame, motor, two fingers with tyres. -->
+  <symbol id="les-pic-arm" viewBox="0 0 230 92">
+    <rect x="6" y="22" width="66" height="48" rx="5" fill="#eceded" stroke="#10202a" stroke-width="2"/>
+    <rect x="6" y="22" width="66" height="9" rx="4" fill="#fed920"/>
+    <circle cx="20" cy="50" r="5" fill="#fff" stroke="#c92e85" stroke-width="3"/>
+    <circle cx="60" cy="52" r="7" fill="#fff" stroke="#10202a" stroke-width="2"/>
+    <rect x="79" y="25" width="60" height="42" rx="5" fill="none" stroke="#c92e85" stroke-width="9"/>
+    <rect x="143" y="33" width="20" height="26" rx="3" fill="#01adc4"/>
+    <rect x="161" y="35" width="13" height="22" rx="3" fill="#eceded" stroke="#10202a" stroke-width="2"/>
+    <path d="M172 40l26-26M172 52l26 26" stroke="#16151a" stroke-width="7" fill="none"/>
+    <circle cx="207" cy="14" r="10" fill="#16151a"/>
+    <circle cx="207" cy="78" r="10" fill="#16151a"/>
+  </symbol>
+  <!-- Week 12's driving platform from above, forward is up: two wheels, two beams, the hub, the colour sensor at the front right. -->
+  <symbol id="les-pic-cart" viewBox="-9 -8 18 16">
+    <rect x="-7.9" y="-3.5" width="1.8" height="7" rx="0.6" fill="#01adc4" stroke="#10202a" stroke-width="0.25"/>
+    <rect x="6.1" y="-3.5" width="1.8" height="7" rx="0.6" fill="#01adc4" stroke="#10202a" stroke-width="0.25"/>
+    <rect x="-5.5" y="-7.5" width="1" height="15" rx="0.5" fill="#16151a"/>
+    <rect x="4.5" y="-7.5" width="1" height="15" rx="0.5" fill="#16151a"/>
+    <rect x="-3.5" y="-3.5" width="7" height="11" rx="0.9" fill="#fed920" stroke="#10202a" stroke-width="0.25"/>
+    <rect x="-2.9" y="-2.9" width="5.8" height="9.8" rx="0.5" fill="#eceded"/>
+    <rect x="2.5" y="-7.6" width="3" height="3" rx="0.4" fill="#16151a"/>
+  </symbol>
+</svg>
+
+<header class="les-head">
+  <div>
+    <p class="les-head__kicker">Урок: сортировщик предметов по цвету</p>
+    <h1>Манипуля&shy;торы и автономия</h1>
+  </div>
+  <div class="les-head__mid">
+    <p class="les-head__goal"><b>Цель</b> Создание модели автоматизированного сортировщика. Программирование условий и алгоритмов выборки.</p>
+    <dl class="les-head__facts">
+      <div><dt>Время</dt><dd>1 час</dd></div>
+      <div><dt>Вид работы</dt><dd>Сборка и разборка</dd></div>
+      <div><dt>Неделя</dt><dd>13</dd></div>
+    </dl>
+  </div>
+  <nav class="les-route" aria-labelledby="les-route-title">
+    <h2 id="les-route-title">Что узнаем</h2>
+    <ol>
+      <li><button type="button" data-to="les-was">Что уже умеем</button></li>
+      <li><button type="button" data-to="les-sort">Что такое сортировка</button></li>
+      <li><button type="button" data-to="les-bot">Наш робот</button></li>
+      <li><button type="button" data-to="les-pos">Положение мотора</button></li>
+      <li><button type="button" data-to="les-bins">Пять отсеков</button></li>
+      <li><button type="button" data-to="les-if">Условие</button></li>
+      <li><button type="button" data-to="les-code">Программа</button></li>
+      <li><button type="button" data-to="les-tune">Настройка</button></li>
+      <li><button type="button" data-to="les-build">Сборка и разборка</button></li>
+      <li><button type="button" data-to="les-quiz">Мини-тест</button></li>
+    </ol>
+  </nav>
+</header>
+
+<section class="les-sec les-was" id="les-was" aria-labelledby="les-was-title">
+  <div>
+    <h2 id="les-was-title">Что мы уже умеем</h2>
+    <p class="les-lead">Датчик цвета, условия и механизмы с моторами мы уже проходили по отдельности. Сегодня они работают вместе в одной машине.</p>
+  </div>
+  <div class="les-vs">
+    <article class="les-vs__col">
+      <svg class="les-vs__pic" viewBox="0 0 240 130" aria-hidden="true">
+        <rect x="70" y="10" width="52" height="38" rx="5" fill="#16151a"/>
+        <rect x="70" y="44" width="52" height="12" rx="3" fill="#eceded" stroke="#10202a" stroke-width="2"/>
+        <path d="M88 56h16l12 40H76z" fill="#fed920" opacity=".65"/>
+        <rect x="14" y="96" width="52" height="22" fill="#1e6fd9"/>
+        <rect x="70" y="96" width="52" height="22" fill="#e2342b"/>
+        <rect x="126" y="96" width="52" height="22" fill="#1f9d55"/>
+        <path d="M150 22h56l12 14-12 14h-56l-12-14z" fill="#34ccf1" stroke="#368fa9" stroke-width="2"/>
+        <circle cx="166" cy="36" r="8" fill="#e2342b" stroke="#fff" stroke-width="2"/>
+        <text x="194" y="45" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">?</text>
+      </svg>
+      <h3><span>Недели 5–6</span> Отвечает на цвет</h3>
+      <dl>
+        <div><dt>Что умел робот</dt><dd>Датчик цвета называл цвет, а блок «если … то» выбирал, что сделать.</dd></div>
+        <div><dt>Что делал датчик</dt><dd>Отвечал на вопрос программы: какой цвет перед ним.</dd></div>
+      </dl>
+    </article>
+    <article class="les-vs__col">
+      <svg class="les-vs__pic" viewBox="0 0 230 92" aria-hidden="true"><use href="#les-pic-arm"/></svg>
+      <h3><span>Недели 9–11</span> Берёт предметы</h3>
+      <dl>
+        <div><dt>Что умел робот</dt><dd>Роборука, Захваты и Кисть стояли на месте и сжимали пальцы.</dd></div>
+        <div><dt>Что делал датчик</dt><dd>Кнопка и датчики подсказывали, когда сжать.</dd></div>
+      </dl>
+    </article>
+    <article class="les-vs__col">
+      <svg class="les-vs__pic" viewBox="0 0 240 130" aria-hidden="true">
+        <path d="M125 130V64C125 30 152 30 162 0" fill="none" stroke="#16151a" stroke-width="7.5"/>
+        <use href="#les-pic-cart" x="87" y="46" width="54" height="48"/>
+        <circle cx="126" cy="53" r="6" fill="none" stroke="#fed920" stroke-width="3"/>
+      </svg>
+      <h3><span>Неделя 12</span> Едет по линии</h3>
+      <dl>
+        <div><dt>Что умел робот</dt><dd>Мобильная платформа сама ехала вдоль чёрной линии.</dd></div>
+        <div><dt>Что делал датчик</dt><dd>Смотрел в пол, а программа по его числам подправляла колёса.</dd></div>
+      </dl>
+    </article>
+    <article class="les-vs__col les-vs__col--now">
+      <svg class="les-vs__pic" viewBox="0 0 240 130" aria-hidden="true">
+        <g transform="translate(120 36) scale(5.2)">
+          <rect x="-14.5" y="-0.5" width="9" height="6.25" fill="#1e6fd9" fill-opacity=".35"/>
+          <rect x="-14.5" y="6.25" width="9" height="6.25" fill="#c0399f" fill-opacity=".35"/>
+          <rect x="-4.5" y="8.5" width="9" height="5" fill="#f7cf14" fill-opacity=".45"/>
+          <rect x="5.5" y="5.25" width="9" height="6.25" fill="#1f9d55" fill-opacity=".35"/>
+          <rect x="5.5" y="-1.5" width="9" height="6.25" fill="#e2342b" fill-opacity=".35"/>
+          <path d="M-15-1h10v14h-10zM5-2h10v14H5z" fill="none" stroke="#4fc3e3"/>
+          <path d="M-5 8h10v6H-5z" fill="none" stroke="#c92e85"/>
+          <g transform="rotate(-45)">
+            <rect x="-3" y="-10" width="6" height="19.6" fill="#2a2d33"/>
+            <rect x="-1.6" y="-3.2" width="3.2" height="1.6" fill="#1e6fd9"/>
+            <rect x="-1.6" y="-1" width="3.2" height="1.6" fill="#f7cf14"/>
+            <rect x="-1.6" y="1.2" width="3.2" height="1.6" fill="#e2342b"/>
+            <rect x="-1.6" y="3.4" width="3.2" height="1.6" fill="#c0399f"/>
+            <rect x="-1.6" y="9.2" width="3.2" height="1.6" fill="#1f9d55" stroke="#fff" stroke-width=".3"/>
+          </g>
+        </g>
+      </svg>
+      <h3><span>Неделя 13, сегодня</span> Сортирует кубики</h3>
+      <dl>
+        <div><dt>Что умеет робот</dt><dd>Берёт кубики по одному и раскладывает их по цвету в пять отсеков.</dd></div>
+        <div><dt>Что делает датчик</dt><dd>Смотрит на каждый кубик. Условия в программе выбирают для него отсек.</dd></div>
+      </dl>
+    </article>
+  </div>
+  <p class="les-sum"><b>Автономия.</b> Никто не говорит роботу, какой кубик куда класть. Мы один раз пишем правило, а дальше он решает сам по ответам датчика.</p>
+</section>
+
+<section class="les-sec les-sort" id="les-sort" aria-labelledby="les-sort-title">
+  <div>
+    <h2 id="les-sort-title">Что такое сортировка</h2>
+    <p class="les-lead">Сортировать — значит раскладывать предметы на группы по одному признаку. Признак — это то, чем предметы отличаются: цвет, размер, форма, вес.</p>
+  </div>
+  <div class="les-sort__bench">
+    <div class="les-sort__lab">
+      <div class="les-sort__ctl" role="group" aria-label="По какому признаку разложить">
+        <button type="button" class="btn" data-sort="mix" aria-pressed="true">Вперемешку</button>
+        <button type="button" class="btn" data-sort="colour" aria-pressed="false">По цвету</button>
+        <button type="button" class="btn" data-sort="size" aria-pressed="false">По размеру</button>
+        <button type="button" class="btn" data-sort="shape" aria-pressed="false">По форме</button>
+      </div>
+      <div class="les-sort__table" id="les-sort-table"></div>
+    </div>
+    <div class="les-sort__why">
+      <p class="les-sort__say" id="les-sort-say" aria-live="polite"></p>
+      <h3>А как сортирует машина</h3>
+      <p>Человек сортирует на глаз. Машине нужен датчик, который умеет измерить признак. Цвет измеряет датчик цвета, вес измеряют весы, размер и форму узнаёт камера.</p>
+      <p>Наши кубики одинаковые по размеру и форме, а цветов у них пять. Значит, признак один: цвет. Поэтому роботу хватает одного датчика цвета.</p>
+    </div>
+  </div>
+</section>
+
+<section class="les-sec les-bot" id="les-bot" aria-labelledby="les-bot-title">
+  <div>
+    <h2 id="les-bot-title">Наш робот</h2>
+    <p class="les-lead">Это сортировщик цветов. Его нет среди моделей приложения SPIKE: мы собираем его по отдельной инструкции. Нажми на часть: она останется яркой, а всё остальное побледнеет. Модель можно вращать.</p>
+  </div>
+  <div class="les-bot__bench">
+    <div class="les-bot__stage" id="les-bot-stage" role="img" aria-label="Трёхмерная модель сортировщика. Её можно вращать."></div>
+    <div class="les-bot__panel">
+      <div class="les-parts" id="les-parts" role="group" aria-label="Части модели"></div>
+      <div class="les-part" aria-live="polite">
+        <h3 id="les-part-name">Вся модель</h3>
+        <p id="les-part-role">Основание с пятью отсеками лежит на столе. Верх с хабом, жёлобом и подавателем стоит на большом моторе и поворачивается целиком.</p>
+      </div>
+      <div class="les-cycle">
+        <h3>Один круг работы</h3>
+        <ol class="les-cycle__steps" id="les-cycle-steps"></ol>
+        <p class="les-cycle__say" id="les-cycle-say" aria-live="polite"></p>
+        <button type="button" class="btn btn--primary" id="les-cycle-next">Следующий шаг</button>
+      </div>
+    </div>
+  </div>
+  <div class="les-bot__more">
+    <div class="les-bot__ports">
+      <h3>Порты</h3>
+      <table class="les-tab les-ptab">
+        <thead><tr><th scope="col">Порт</th><th scope="col">Что подключено</th><th scope="col">Зачем</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><button type="button" class="les-port" data-part="feeder" aria-label="Порт A: показать подаватель">A</button></th><td>Средний мотор</td><td>Качает лоток подавателя: взять кубик, показать датчику, сбросить</td></tr>
+          <tr><th scope="row"><button type="button" class="les-port" data-part="drive" aria-label="Порт E: показать большой мотор">E</button></th><td>Большой мотор</td><td>Поворачивает весь верх к нужному отсеку</td></tr>
+          <tr><th scope="row"><button type="button" class="les-port" data-part="sensor" aria-label="Порт C: показать датчик цвета">C</button></th><td>Датчик цвета</td><td>Смотрит на кубик в лотке и называет его цвет</td></tr>
+        </tbody>
+      </table>
+      <p class="les-bot__free">Порты B, D и F свободны.</p>
+    </div>
+    <div class="les-bot__new">
+      <h3>Как едут кубики</h3>
+      <p>Десять кубиков лежат в жёлобе в один ряд. Жёлоб крутой, и кубики съезжают вниз под своим весом. Моторы их не толкают.</p>
+      <p>Внизу ждёт лоток. Он берёт только один кубик, а следующий придерживает валик.</p>
+    </div>
+    <div class="les-bot__new">
+      <h3>Пять цветов</h3>
+      <p>Кубиков по два каждого цвета: зелёные, синие, жёлтые, красные и пурпурные. Слова «пурпурный» у датчика нет: такой кубик он называет «фиолетовый».</p>
+      <p>Числа в отсеках на модели — положения мотора E. О них дальше.</p>
+    </div>
+  </div>
+</section>
+
+<section class="les-sec les-pos" id="les-pos" aria-labelledby="les-pos-title">
+  <div>
+    <h2 id="les-pos-title">Положение мотора</h2>
+    <p class="les-lead">Мотор знает, как он повёрнут. Положение — это угол от нулевой метки: число от 0 до 359. Подавателю хватает трёх положений.</p>
+  </div>
+  <div class="les-pos__bench">
+    <figure class="les-pos__fig">
+      <svg class="les-pos__svg" viewBox="0 0 560 360" role="img" aria-labelledby="les-pos-note">
+        <path class="les-pos__ground" d="M0 346h560"/>
+        <path class="les-pos__bin" d="M322 346v-36M438 346v-36"/>
+        <text class="les-pos__lbl" x="380" y="300">отсек</text>
+        <g transform="translate(380 345) scale(26)" id="les-pos-fallen"></g>
+        <g transform="translate(300 190) rotate(36.87) scale(26)">
+          <rect class="les-pos__floor" x="-14.5" y="-0.5" width="12" height="1"/>
+          <g id="les-pos-row"></g>
+          <circle class="les-pos__roller" cx="-3.5" cy="-3.9" r="1"/>
+          <g transform="translate(1.39 -4.17) rotate(45)">
+            <path class="les-pos__cone" id="les-pos-cone" d="M-0.5 0h1l0.7 2.2h-2.4z"/>
+            <rect class="les-pos__eye-w" x="-1.5" y="-1.15" width="3" height="1.15" rx="0.15"/>
+            <rect class="les-pos__eye-b" x="-1.5" y="-3.05" width="3" height="1.9" rx="0.15"/>
+          </g>
+          <g id="les-pos-cradle">
+            <rect class="les-pos__seat" x="-2.5" y="-0.5" width="3" height="1" rx="0.5"/>
+            <rect class="les-pos__gate" x="-0.5" y="-2.5" width="1" height="3" rx="0.5"/>
+            <g id="les-pos-held"></g>
+            <circle class="les-pos__axle" r="0.3"/>
+          </g>
+        </g>
+        <text class="les-pos__lbl" x="440" y="62">датчик цвета</text>
+        <text class="les-pos__lbl" x="288" y="18">валик</text>
+        <g transform="translate(100 250)">
+          <circle class="les-pos__dial" r="60"/>
+          <path class="les-pos__ticks" d="M0-60v10M60 0h-10M0 60v-10M-60 0h10"/>
+          <text class="les-pos__tick" y="-66">0</text>
+          <text class="les-pos__tick" x="76" y="5">90</text>
+          <text class="les-pos__tick" y="80">180</text>
+          <text class="les-pos__tick" x="-78" y="5">270</text>
+          <g id="les-pos-hand"><path class="les-pos__hand" d="M0 0V-52"/><circle class="les-pos__knob" cy="-52" r="6"/></g>
+          <circle class="les-pos__hub" r="25"/>
+          <text class="les-pos__num" id="les-pos-num" y="7">355</text>
+        </g>
+        <text class="les-pos__lbl" x="100" y="160">мотор A</text>
+      </svg>
+      <figcaption>Нижний конец жёлоба сбоку. Голубой с жёлтым уголок — лоток: он сидит на оси мотора A. Слева шкала мотора.</figcaption>
+    </figure>
+    <div class="les-pos__side">
+      <label class="les-range">Положение мотора A: <output id="les-pos-out">355</output><input type="range" id="les-pos-range" min="-20" max="110" value="-5"></label>
+      <div class="les-pos__sets" role="group" aria-label="Три положения подавателя">
+        <button type="button" class="btn" data-pos="-5"><b>355</b> взять</button>
+        <button type="button" class="btn" data-pos="45"><b>45</b> показать</button>
+        <button type="button" class="btn" data-pos="90"><b>90</b> сбросить</button>
+      </div>
+      <p class="les-pos__note" id="les-pos-note" aria-live="polite"></p>
+      <p class="les-small"><b>Почему 355, а не 0?</b> 355 — это на 5 градусов раньше нуля. Лоток опускается чуть ниже дна жёлоба, и кубик съезжает на него наверняка.</p>
+    </div>
+  </div>
+  <div class="les-pos__two">
+    <div>
+      <div class="les-prog" role="img" aria-label="Блок: A перейти самым коротким путём в положение 90."><div class="blk blk--motor"><svg class="blk__ico"><use href="#les-ico-motor"/></svg><span class="blk__pill">A</span>перейти<span class="blk__dd">самым коротким путём</span>в положение<span class="blk__num">90</span></div></div>
+      <p><b>Перейти в положение.</b> Мотор поворачивается <b>к</b> углу 90. Где бы он ни стоял раньше, он придёт в одно и то же место. Так работает подаватель.</p>
+    </div>
+    <div>
+      <div class="les-prog" role="img" aria-label="Блок: A запустить по часовой стрелке на 90 градусов."><div class="blk blk--motor"><svg class="blk__ico"><use href="#les-ico-motor"/></svg><span class="blk__pill">A</span>запустить<span class="blk__dd">↻</span>на<span class="blk__num">90</span><span class="blk__dd">градусов</span></div></div>
+      <p><b>Запустить на … градусов.</b> Мотор поворачивается <b>на</b> 90 градусов от того места, где стоит сейчас. Запустишь блок дважды — повернётся на 180.</p>
+    </div>
+    <div>
+      <p><b>Самым коротким путём.</b> К любому положению есть два пути: по часовой стрелке и против. Этот вариант блока сам выбирает путь короче.</p>
+      <p class="les-try">Задание «Подаватель» на экране «Программа»: научи лоток брать, показывать и сбрасывать.</p>
+    </div>
+  </div>
+</section>
+
+<section class="les-sec les-bins" id="les-bins" aria-labelledby="les-bins-title">
+  <div>
+    <h2 id="les-bins-title">Пять отсеков</h2>
+    <p class="les-lead">Большой мотор E поворачивает весь верх. У каждого отсека своё положение мотора: при нём лоток висит точно над этим отсеком.</p>
+  </div>
+  <div class="les-bins__bench">
+    <figure class="les-bins__fig">
+      <svg class="les-bins__svg" id="les-bins-svg" viewBox="-19 -12 38 29.5" role="img" aria-labelledby="les-bins-say">
+        <g id="les-bins-floor"></g>
+        <path class="les-bins__arc" id="les-bins-arc"/>
+        <g id="les-bins-top">
+          <rect x="-3.5" y="-8.6" width="11" height="7" fill="#fed920"/>
+          <rect x="-3" y="-8.1" width="10" height="6" fill="#eef0f1"/>
+          <rect x="-3" y="-10" width="6" height="19.6" fill="#2a2d33"/>
+          <rect x="-1.5" y="13.2" width="3" height="2.4" fill="#2a2d33"/>
+          <rect x="-1.6" y="9.6" width="3.2" height="1.6" fill="#fff" stroke="#10202a" stroke-width="0.2" id="les-bins-brick"/>
+          <path class="les-bins__mark" d="M0 9.5v4M-2 11.5h4"/>
+        </g>
+        <g id="les-bins-nums"></g>
+      </svg>
+      <figcaption>Вид сверху, перёд модели внизу. Тёмная полоса — жёлоб, квадратик на его конце — кубик в лотке. Розовая дуга показывает путь верха.</figcaption>
+    </figure>
+    <div class="les-bins__side">
+      <p class="les-mode__name">Какого цвета кубик?</p>
+      <div class="les-bins__list" id="les-bins-list" role="group" aria-label="Цвет кубика"></div>
+      <p class="les-bins__val">E: <output id="les-bins-out">0</output></p>
+      <p class="les-bins__say" id="les-bins-say" aria-live="polite"></p>
+      <p class="les-small">Числа 80, 45, 0, 290 и 320 взяты из программы модели.</p>
+      <p class="les-try">Задание «Нужный отсек» на экране «Программа»: поверни верх к зелёному отсеку.</p>
+    </div>
+  </div>
+</section>
+
+<section class="les-sec les-if" id="les-if" aria-labelledby="les-if-title">
+  <div>
+    <h2 id="les-if-title">Условие</h2>
+    <p class="les-lead">Блок датчика «C цвет красный?» — это вопрос. Ответов два: да или нет. Блок «если … то» выполняет то, что у него внутри, только при ответе «да».</p>
+  </div>
+  <div class="les-if__bench">
+    <div class="les-if__left">
+      <p class="les-mode__name">Какой кубик в лотке?</p>
+      <div class="les-if__picks" id="les-if-picks" role="group" aria-label="Кубик в лотке"></div>
+      <p class="les-if__say" id="les-if-say" aria-live="polite"></p>
+      <p>Про один и тот же кубик программа задаёт пять вопросов подряд: красный? зелёный? жёлтый? синий? фиолетовый? Ответ «да» получает только один. Его блок и поворачивает верх.</p>
+      <p>Такой выбор одного действия из нескольких по условию называют <b>алгоритмом выборки</b>.</p>
+      <p class="les-try">Задание «Только красные» на экране «Программа»: один вопрос и два ответа, «если … иначе».</p>
+    </div>
+    <div class="les-canvas">
+      <div class="les-prog les-if__prog" id="les-if-prog" role="img" aria-label="Пять блоков «если» подряд: если C цвет красный, то E перейти в положение 80; зелёный — 45; жёлтый — 0; синий — 290; фиолетовый — 320. Светится тот блок, чьё условие выполнено."></div>
+    </div>
+  </div>
+</section>
+
+<section class="les-sec les-code" id="les-code" aria-labelledby="les-code-title">
+  <div>
+    <h2 id="les-code-title">Программа</h2>
+    <p class="les-lead">Это программа из инструкции к модели. Четыре шага одного круга стоят внутри блока «повторить 10 раз»: по разу на каждый кубик.</p>
+  </div>
+  <div class="les-code__bench">
+    <div class="les-canvas">
+      <div class="les-prog les-code__prog" id="les-code-prog" role="img" aria-label="Когда запускается подпрограмма: A+E задать скорость 15 процентов. Повторить 10 раз: A перейти самым коротким путём в положение 355, ждать 0.1 секунд, A перейти в положение 45, ждать 0.1 секунд; пять блоков «если C цвет …, то E перейти в положение …»: красный 80, зелёный 45, жёлтый 0, синий 290, фиолетовый 320; ждать 0.5 секунд, A перейти в положение 90, ждать 0.1 секунд. После цикла: E перейти самым коротким путём в положение 0."></div>
+    </div>
+    <ol class="les-lines">
+      <li class="is-event"><b>когда запускается подпрограмма</b> Программа начинает работу, когда её запустили.</li>
+      <li class="is-motor"><b>A+E задать скорость 15 %</b> Оба мотора будут двигаться медленно. В одном блоке можно выбрать сразу два порта.</li>
+      <li class="is-ctrl"><b>повторить 10 раз</b> В жёлобе десять кубиков. Всё, что внутри, выполняется для каждого.</li>
+      <li class="is-motor"><b>A перейти … в положение 355</b> Лоток опускается к жёлобу. Потом «ждать 0.1»: кубик съезжает на лоток.</li>
+      <li class="is-motor"><b>A перейти … в положение 45</b> Лоток поднимает кубик к датчику цвета.</li>
+      <li class="is-sensor"><b>если C цвет красный?, то</b> Пять вопросов подряд, по одному на цвет. На один из них датчик отвечает «да».</li>
+      <li class="is-motor"><b>E перейти … в положение 80</b> Блок внутри «если» поворачивает верх к отсеку этого цвета.</li>
+      <li class="is-ctrl"><b>ждать 0.5 секунд</b> Верх повернулся, и модель ещё качается. Полсекунды она успокаивается.</li>
+      <li class="is-motor"><b>A перейти … в положение 90</b> Лоток сбрасывает кубик. Потом «ждать 0.1»: кубик успевает упасть.</li>
+      <li class="is-motor"><b>E перейти … в положение 0</b> Цикл закончился: верх возвращается в начало.</li>
+    </ol>
+  </div>
+  <div class="les-code__notes">
+    <p><b>Почему 15 %.</b> Верх тяжёлый: на нём хаб, жёлоб и все кубики. На малой скорости он поворачивается точно и не вытряхивает кубики.</p>
+    <p><b>Зачем паузы.</b> Блок «перейти в положение» ждёт, пока мотор дойдёт до места. Но кубику тоже нужно время: съехать на лоток и упасть с него. Для этого стоят блоки «ждать».</p>
+    <div>
+      <p><b>Идея из инструкции.</b> Пусть центральная кнопка хаба светится цветом кубика, который увидел датчик. Блок для этого лежит в «Подсветке».</p>
+      <p class="les-try">Задание «Пять цветов» на экране «Программа»: допиши условия для всех цветов.</p>
+    </div>
+  </div>
+</section>
+
+<section class="les-sec les-tune" id="les-tune" aria-labelledby="les-tune-title">
+  <div>
+    <h2 id="les-tune-title">Настройка</h2>
+    <p class="les-lead">С первого раза сортировщик редко работает чисто. Смотри, что пошло не так, и меняй одно число за раз.</p>
+  </div>
+  <table class="les-tab les-fix">
+    <thead><tr><th scope="col">Что происходит</th><th scope="col">Что проверить</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Кубик упал не в свой отсек</th><td>Число в блоке «если» для этого цвета: красный 80, зелёный 45, жёлтый 0, синий 290, фиолетовый 320.</td></tr>
+      <tr><th scope="row">Кубик упал мимо отсеков</th><td>Сравни число в блоке «если» с таблицей. Верни «ждать 0.5» перед положением 90: после поворота модель ещё качается.</td></tr>
+      <tr><th scope="row">Датчик отвечает «нет цвета»</th><td>Кубик не под датчиком. Лоток должен стоять в положении 45, а датчик должен быть в порту C.</td></tr>
+      <tr><th scope="row">Лоток поднимается пустым</th><td>Кубик не успел съехать: после положения 355 нужна пауза. Проверь и сборку: оба мотора ставят в положение 0 до того, как надеть на них детали.</td></tr>
+      <tr><th scope="row">Модель трясёт, кубики вылетают</th><td>Скорость слишком большая. Верни 15 % или убавь скорость мотора E.</td></tr>
+    </tbody>
+  </table>
+  <p class="les-sum"><b>Скорость против точности.</b> Чем быстрее поворачивается тяжёлый верх, тем труднее ему остановиться точно над отсеком. Хорошая настройка — самая быстрая, при которой все кубики ещё попадают куда надо.</p>
+  <p class="les-try">Задание «Быстрее!» на экране «Программа»: подбери скорости и паузы.</p>
+</section>
+
+<section class="les-sec les-build" id="les-build" aria-labelledby="les-build-title">
+  <div>
+    <h2 id="les-build-title">Сборка и разборка</h2>
+    <p class="les-lead">Модель собираем по инструкции, которую раздаст учитель: в ней 51 шаг. Здесь шаги собраны в семь этапов.</p>
+  </div>
+  <div class="les-build__bench">
+    <div class="les-build__stage" id="les-build-stage" role="img" aria-label="Трёхмерная модель на этапе сборки. Её можно вращать."></div>
+    <div class="les-build__card" aria-live="polite">
+      <p class="les-build__steps"><span id="les-stage-n"></span> <span id="les-stage-steps"></span></p>
+      <h3 id="les-stage-title"></h3>
+      <p id="les-stage-text"></p>
+      <p class="les-build__parts"><b>Детали</b> <span id="les-stage-parts"></span></p>
+      <div class="les-build__nav">
+        <button type="button" class="btn" id="les-stage-prev" disabled>Назад</button>
+        <button type="button" class="btn btn--primary" id="les-stage-next">Дальше</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <ol class="les-rail" id="les-rail" aria-label="Этапы сборки, одно отверстие на шаг инструкции"></ol>
+  </div>
+  <div class="les-build__how">
+    <p><b>Сначала моторы в положение 0.</b> Поверни каждый мотор так, чтобы две метки на нём встали друг против друга. Иначе числа 355, 45 и 90 приведут лоток не туда.</p>
+    <p class="les-ports"><span>Подаватель <b>A</b></span><span>Поворот верха <b>E</b></span><span>Датчик цвета <b>C</b></span></p>
+  </div>
+  <div class="les-build__take">
+    <div>
+      <p><b>Работаем в парах.</b> Один читает шаг и подаёт детали, второй собирает. После каждого этапа меняйтесь. В конце проверьте кабели и положите в жёлоб десять кубиков в один ряд.</p>
+    </div>
+    <div>
+      <label class="les-range">Разобрать<input type="range" id="les-explode" min="0" max="100" value="0"></label>
+      <p>В конце урока разберите модель и разложите детали по ячейкам: штифты к штифтам, балки к балкам. Кабели вынимайте из хаба за разъём, не тяните за провод.</p>
+    </div>
+  </div>
+</section>
+
+<section class="les-sec les-quiz" id="les-quiz" aria-labelledby="les-quiz-title">
+  <div class="les-quiz__head">
+    <h2 id="les-quiz-title">Мини-тест</h2>
+    <p class="les-quiz__pins" id="les-quiz-pins" role="img"></p>
+    <p class="les-quiz__last" id="les-quiz-last"></p>
+  </div>
+  <div class="les-quiz__box" id="les-quiz-box"></div>
+</section>
+
+<footer class="les-foot">
+  <a class="btn btn--primary les-foot__next" href="#examples">Дальше: в жизни</a>
+  <p>LEGO и SPIKE — товарные знаки LEGO Group. Это учебный материал учителя, он не связан с LEGO Group и не одобрен ею.</p>
+</footer>
+
+</div>
+
+</section>
+<section id="view-examples" class="view" aria-label="Примеры из жизни" hidden>
+<div class="ex">
+  <div class="ex__main">
+    <div class="ex__stage" id="ex-stage">
+      <span class="ex__grip" id="ex-grip"></span>
+      <button type="button" class="ex__toggle" id="ex-toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ex__ico-play" d="M7 4.5v15l13-7.5z"/><path class="ex__ico-pause" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
+    </div>
+    <div class="ex__time">
+      <p class="ex__now" id="ex-now"></p>
+      <ol class="ex__steps" id="ex-steps"></ol>
+    </div>
+  </div>
+  <aside class="ex__side">
+    <header class="ex__head">
+      <h1>В жизни</h1>
+      <p>Шесть машин, которые сортируют</p>
+    </header>
+    <ul class="ex__list" id="ex-list"></ul>
+    <dl class="ex__facts">
+      <div><dt>Где</dt><dd id="ex-where"></dd></div>
+      <div><dt>Что делает</dt><dd id="ex-does"></dd></div>
+      <div><dt>Признак</dt><dd id="ex-how"></dd></div>
+      <div><dt>Чем видит</dt><dd id="ex-sensors"></dd></div>
+      <div><dt>Самостоятельность</dt><dd><span class="ex__levels" id="ex-levels"></span><span id="ex-auto"></span></dd></div>
+    </dl>
+    <p class="ex__common"><b>Что общего с нашим роботом</b><span id="ex-common"></span></p>
+    <a class="btn btn--primary ex__next" href="#program">Дальше: программа</a>
+  </aside>
+</div>
+
+</section>
+<section id="view-program" class="view" aria-label="Программа" hidden>
+<div class="prog" id="prog">
+  <section class="prog__left" aria-label="Программа из блоков">
+    <div class="tasks">
+      <div class="tasks__tabs" id="task-tabs"></div>
+      <p class="tasks__goal" id="task-goal"></p>
+      <p class="tasks__hint" id="task-hint" hidden></p>
+      <table class="tasks__table" id="task-table" hidden></table>
+      <div class="tasks__row">
+        <p class="tasks__status" id="task-status" role="status"></p>
+        <div class="tasks__acts">
+          <button type="button" class="tasks__act" id="task-hint-btn" aria-expanded="false">Подсказка</button>
+          <button type="button" class="tasks__act" id="task-solution">Показать решение</button>
+          <button type="button" class="tasks__act" id="task-restart">Начать заново</button>
+        </div>
+      </div>
+    </div>
+    <div class="prog__ws">
+      <div class="prog__blockly" id="prog-blockly"></div>
+      <div class="prog__tools" id="prog-tools">
+        <button type="button" data-tool="fit" aria-label="Показать все блоки" title="Показать все блоки">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l6 6m0-4.5V9H4.5M21 3l-6 6m0-4.5V9h4.5M3 21l6-6m0 4.5V15H4.5M21 21l-6-6m0 4.5V15h4.5"/></svg>
+        </button>
+        <button type="button" data-tool="out" aria-label="Уменьшить" title="Уменьшить">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M6.5 10.5h8M16 16l5.5 5.5"/></svg>
+        </button>
+        <button type="button" data-tool="in" aria-label="Увеличить" title="Увеличить">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M6.5 10.5h8M10.5 6.5v8M16 16l5.5 5.5"/></svg>
+        </button>
+        <span class="prog__toolgap"></span>
+        <button type="button" data-tool="undo" aria-label="Отменить" title="Отменить">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.5H15a5.5 5.5 0 0 1 0 11h-3"/></svg>
+        </button>
+        <button type="button" data-tool="redo" aria-label="Вернуть" title="Вернуть">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 20 9.5 15.5 14M19.5 9.5H9a5.5 5.5 0 0 0 0 11h3"/></svg>
+        </button>
+      </div>
+      <div class="prog__run">
+        <button type="button" class="prog__round prog__round--stop" id="prog-stop" aria-label="Остановить программу" title="Остановить">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        </button>
+        <button type="button" class="prog__round prog__round--play" id="prog-play" aria-label="Запустить программу" title="Запустить">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6a1 1 0 0 0 1.5.86l12.4-7.8a1 1 0 0 0 0-1.72L8.5 3.34A1 1 0 0 0 7 4.2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="prog__split" id="prog-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Граница между блоками и моделью. Стрелки влево и вправо двигают её."></div>
+
+  <section class="prog__right" aria-label="Сортировщик">
+    <div class="prog__stage" id="prog-stage">
+      <button type="button" class="home" id="prog-home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10"/></svg>На старт
+      </button>
+    </div>
+    <div class="hubp">
+      <div class="hubp__hub">
+        <div class="hubp__leds" id="hub-leds" role="img" aria-label="Экран хаба, 5 на 5 огней"></div>
+        <div class="hubp__pill">
+          <button type="button" id="hub-left" aria-label="Левая кнопка хаба"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12l9-6v12z"/></svg></button>
+          <button type="button" id="hub-center" class="hubp__center" aria-label="Центральная кнопка: запуск и остановка"></button>
+          <button type="button" id="hub-right" aria-label="Правая кнопка хаба"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12 8 6v12z"/></svg></button>
+        </div>
+      </div>
+      <div class="lens">
+        <p class="lens__name">Датчик цвета, порт C</p>
+        <p class="lens__color"><i class="lens__swatch" id="lens-swatch"></i><span id="lens-color">нет цвета</span></p>
+        <p class="lens__what">Датчик видит кубик, когда лоток поднят в положение 45.</p>
+      </div>
+      <div class="ports">
+        <table class="ports__motors">
+          <tr><td></td><th scope="col">положение</th><th scope="col">скорость</th></tr>
+          <tr><th scope="row">A <span>лоток</span></th><td><b id="read-A-angle">0</b>°</td><td><b id="read-A-speed">0</b>%</td></tr>
+          <tr><th scope="row">E <span>поворот</span></th><td><b id="read-E-angle">0</b>°</td><td><b id="read-E-speed">0</b>%</td></tr>
+        </table>
+        <dl class="ports__run">
+          <div><dt>Время</dt><dd><b id="run-time">0,0</b> с</dd></div>
+          <div><dt>В жёлобе</dt><dd><b id="run-left">0</b></dd></div>
+          <div><dt>Разложено</dt><dd><b id="run-right">0</b></dd></div>
+          <div><dt>Мимо</dt><dd><b id="run-wrong">0</b></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</div>
+
+</section>
+</main>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/three-addons.js"></script>
+<script src="vendor/blockly/blockly_compressed_vertical.js"></script>
+<script src="vendor/blockly/blocks_compressed.js"></script>
+<script src="vendor/blockly/blocks_compressed_vertical.js"></script>
+<script src="vendor/blockly/messages.js"></script>
+<script src="vendor/blockly/msg_ru.js"></script>
+<script src="js/core.js"></script>
+<script src="js/robot.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/lesson.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/examples.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/programs.js"></script>
+<script src="js/vm.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/program.js"></script>
+<script>
+RA.boot();
+// Fonts load after the page works: a school network that hangs on Google must not hold up the lesson.
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@500;700;900&display=swap' }));
+</script>
+</body>
+</html>
